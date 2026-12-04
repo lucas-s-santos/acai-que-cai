@@ -99,7 +99,6 @@ try {
 // ---------- 2. o site na janela ----------
 const D = duracao(SITE);
 console.log(`Site na janela (${D.toFixed(1)} s)…`);
-const icone = { w: 96 + 12 };  // a arte tem 96 px + 6 px de folga de cada lado
 await ffmpeg([
   '-loop', '1', '-framerate', String(FPS), '-i', path.join(TMP, 'frente.png'),
   '-i', SITE,

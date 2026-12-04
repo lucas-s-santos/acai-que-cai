@@ -1,0 +1,6 @@
+# o que não sobe pra Vercel (só serve pras ferramentas locais)
+videos
+prints
+blender
+.next
+node_modules
