@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Selo Colhido no dia · 450×610</title>
+<link rel="stylesheet" href="base.css">
+<!-- Medalha pendurada por duas fitas: balança presa pelo topo na seção de qualidade (data-gira="balanca") -->
+<style>
+  body { width: 450px; height: 610px; position: relative; }
+  svg { position: absolute; inset: 0; }
+  .centro { position: absolute; left: 225px; top: 400px; translate: -50% -50%; width: 260px; text-align: center; color: var(--roxo); }
+  .centro small { display: block; font: 800 22px/1 'Figtree', sans-serif; letter-spacing: .26em; margin-bottom: 10px; }
+  .centro b { display: block; font-size: 66px; font-weight: 900; line-height: .86; letter-spacing: -.04em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+</style>
+<body>
+  <svg viewBox="0 0 450 610" aria-hidden="true">
+    <path d="M140 0h70l60 230h-70z" fill="#2AB97F"/>
+    <path d="M240 0h70l-60 230h-70z" fill="#B59BFF"/>
+    <path d="M140 0h70l8 30h-70zM240 0h70l-8 30h-70z" fill="#000" opacity=".12"/>
+    <path id="medalha" fill="#FF6A2B"/>
+    <circle cx="225" cy="392" r="148" fill="#FFF3EC"/>
+    <circle cx="225" cy="392" r="134" fill="none" stroke="#FF6A2B" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
+    <!-- solzinho nascendo em cima do texto -->
+    <g transform="translate(225 318)" fill="#FF6A2B">
+      <path d="M-30 0a30 30 0 0 1 60 0z"/>
+      <g stroke="#FF6A2B" stroke-width="6" stroke-linecap="round"><path d="M0 -44v-14M-31 -31l-10 -10M31 -31l10 -10M-44 0h-14M44 0h14"/></g>
+    </g>
+  </svg>
+  <div class="centro fr"><small class="fg">COLHIDO</small><b>no dia</b></div>
+  <script>
+    let d = '';
+    for (let i = 0; i <= 360; i++) {
+      const a = (i / 360) * Math.PI * 2, r = 182 - 9 * (0.5 + 0.5 * Math.cos(a * 28));
+      d += (i ? 'L' : 'M') + (225 + r * Math.cos(a)).toFixed(1) + ' ' + (392 + r * Math.sin(a)).toFixed(1);
+    }
+    document.getElementById('medalha').setAttribute('d', d + 'Z');
+  </script>
+</body>

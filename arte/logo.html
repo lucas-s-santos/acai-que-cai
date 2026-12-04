@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Logo Céu Roxo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* "céu roxo" em Fraunces Black macia; o acento do é virou uma gota de açaí caindo */
+  body { padding: 40px; }
+  .logo { display: inline-grid; justify-items: end; padding: 40px 26px 14px 18px; color: var(--nuvem); }
+  .roxo .logo { color: var(--roxo); }
+  .logo__nome { position: relative; font-size: 300px; font-weight: 900; line-height: .78; letter-spacing: -.055em; white-space: nowrap; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+  .logo__e { position: relative; display: inline-block; }
+  .logo__gota { position: absolute; left: 50%; top: -.13em; width: .3em; height: .3em; translate: -36% 0; rotate: 16deg; color: var(--rosa); }
+  .roxo .logo__gota { color: var(--acai); }
+  .logo__sub { margin: 22px 10px 0 0; font-size: 44px; font-weight: 800; letter-spacing: .42em; line-height: 1; }
+  .logo__sub::before { content: ''; display: inline-block; width: 26px; height: 26px; margin-right: 18px; border-radius: 50%; background: var(--palmeira); vertical-align: 1px; }
+</style>
+<body>
+  <div id="arte" class="logo">
+    <span class="logo__nome fr">c<span class="logo__e">e<svg class="logo__gota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6s7.4 7.8 7.4 13a7.4 7.4 0 0 1-14.8 0c0-5.2 7.4-13 7.4-13z" fill="currentColor"/><ellipse cx="9.3" cy="15.4" rx="1.6" ry="2.6" fill="#fff" opacity=".55"/></svg></span>u roxo</span>
+    <span class="logo__sub fg">AÇAÍ DO PARÁ</span>
+  </div>
+  <script>if (new URLSearchParams(location.search).get('cor') === 'roxo') document.body.classList.add('roxo');</script>
+</body>

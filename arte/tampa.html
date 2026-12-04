@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tampa do pote · 1024×1024</title>
+<link rel="stylesheet" href="base.css">
+<!--
+  Topo da tampa (disco). O pote mostra 92% do raio da imagem e o topo da imagem fica pras costas do
+  pote: desenhe "em pé", como quem olha o pote de frente e de cima. Fora do círculo, transparente.
+-->
+<style>
+  body { width: 1024px; height: 1024px; position: relative; overflow: hidden; }
+  .disco { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    background:
+      radial-gradient(70% 45% at 50% 100%, rgba(255, 166, 207, .5), rgba(255, 166, 207, 0) 70%),
+      radial-gradient(circle at 50% 40%, #54207A, #43195F 55%, #351049); }
+  /* aro moldado: dois anéis finos perto da borda */
+  .disco::after { content: ''; position: absolute; inset: 44px; border-radius: 50%; box-shadow: inset 0 0 0 5px rgba(181, 155, 255, .35), 0 0 0 14px rgba(18, 5, 28, .16); }
+  svg { position: absolute; inset: 0; }
+  .logo { position: absolute; left: 512px; top: 178px; width: 400px; translate: -50% 0; }
+  .acai { position: absolute; left: 512px; top: 330px; translate: -50% 0; font-size: 250px; font-weight: 900; line-height: .9; letter-spacing: -.04em;
+    color: var(--nuvem); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; text-shadow: 0 10px 0 rgba(18, 5, 28, .25); white-space: nowrap; }
+  .polpa { position: absolute; left: 512px; top: 600px; translate: -50% 0; font-size: 52px; font-weight: 600; font-style: italic; color: var(--rosa); white-space: nowrap; }
+</style>
+<body>
+  <div class="disco">
+    <svg viewBox="0 0 1024 1024" id="desenho" aria-hidden="true"></svg>
+    <img class="logo" src="../midia/marca/logo-nuvem.png" alt="">
+    <div class="acai fr">Açaí</div>
+    <div class="polpa fr">polpa pura do Pará</div>
+  </div>
+  <script type="module">
+    import { defs, estrelas, nuvem, cacho, gota, faixaNuvens } from './desenho.js';
+    document.getElementById('desenho').innerHTML = `<defs>${defs}</defs>
+      ${estrelas(150, 110, 720, 300, 40, 4)}
+      ${cacho(205, 610, .55)}
+      ${nuvem(812, 250, 150)}${nuvem(170, 300, 120)}
+      ${gota(790, 300, 13)}${gota(845, 336, 10)}${gota(205, 760, 13)}
+      ${faixaNuvens(90, 960, 870, 250, 9)}`;
+  </script>
+</body>

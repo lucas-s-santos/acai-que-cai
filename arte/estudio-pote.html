@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Estúdio do pote 3D</title>
+<!--
+  Fotografa o pote 3D (js/pote.js) num ponto p do roteiro, com fundo transparente e recortado no
+  contorno. ?p=0 pote fechado em 3/4 · ?p=0.29 de costas (tabela) · ?p=0.665 aberto com o açaí.
+  Sai em #saida; o renderizar-arte.mjs espera window.__pronto.
+-->
+<style>
+  html, body { margin: 0; background: transparent; }
+  #c { position: fixed; left: 0; top: 0; width: 1000px; height: 1000px; }
+  #saida { display: block; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<body>
+  <canvas id="c"></canvas>
+  <canvas id="saida"></canvas>
+  <script type="module">
+    import { criarPote } from '../src/lib/3d/pote.js';
+    const q = new URLSearchParams(location.search);
+    const p = parseFloat(q.get('p')) || 0;
+    const canvas = document.getElementById('c');
+    const pote = await criarPote({ canvas, pasta: '../midia/pote/' });
+    pote.progresso(p);
+    for (let i = 0; i < 240; i++) pote._quadro(1 / 60);   // amortecimento do roteiro chega no alvo
+    // copia o quadro do WebGL pro 2D LOGO depois de desenhar (sem preserveDrawingBuffer ele some
+    // na próxima composição) e recorta no contorno do que não é transparente
+    pote._quadro(0);
+    const w = canvas.width, h = canvas.height;
+    const tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    const ctx = tmp.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0);
+    const px = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (px[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    const m = 24;   // respiro em volta (a sombra do CSS precisa de espaço)
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+    const saida = document.getElementById('saida');
+    saida.width = x1 - x0 + 1; saida.height = y1 - y0 + 1;
+    saida.getContext('2d').drawImage(tmp, x0, y0, saida.width, saida.height, 0, 0, saida.width, saida.height);
+    // tamanho na tela = pixels / densidade: o print com deviceScaleFactor 2 sai 1:1, sem reamostrar
+    saida.style.width = saida.width / devicePixelRatio + 'px';
+    canvas.style.display = 'none';
+    pote.destruir();
+    window.__pronto = true;
+  </script>
+</body>

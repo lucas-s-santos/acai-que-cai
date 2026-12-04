@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rótulo do pote · 4096×1100</title>
+<link rel="stylesheet" href="base.css">
+<!--
+  Rótulo que dá a volta no pote 3D. Como ele vira textura de um cilindro:
+  - x = 2048 é a FRENTE (o que a câmera vê de cara); de ~1100 a ~3000 é o que aparece de uma vez.
+  - x = 0 e x = 4096 são a mesma emenda, nas costas: o painel lilás (ingredientes + tabela) atravessa ela.
+  - Tem que ser opaco (o pote mostra o rótulo inteiro), por isso o fundo de céu vai até as bordas.
+-->
+<style>
+  body { width: 4096px; height: 1100px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(1500px 520px at 2048px 1180px, rgba(255, 166, 207, .55), rgba(255, 166, 207, 0) 70%),
+      linear-gradient(180deg, #43195F 0%, #3D1259 30%, #4E186D 70%, #6A2583 100%); }
+  #ceu { position: absolute; inset: 0; width: 4096px; height: 1100px; }
+  .camada { position: absolute; }
+  .logo { left: 2048px; top: 64px; width: 700px; translate: -50% 0; }
+  .acai { left: 2048px; top: 250px; translate: -50% 0; font-size: 420px; font-weight: 900; line-height: .9; letter-spacing: -.04em;
+    color: var(--nuvem); white-space: nowrap; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+    text-shadow: 0 14px 0 rgba(18, 5, 28, .25); }
+  .polpa { left: 2048px; top: 664px; translate: -50% 0; font-size: 86px; font-weight: 600; font-style: italic; color: var(--rosa); white-space: nowrap; }
+  .info { left: 2048px; top: 812px; translate: -50% 0; display: flex; align-items: center; gap: 40px; padding: 18px 44px;
+    border-radius: 999px; background: rgba(18, 5, 28, .38); color: var(--nuvem);
+    font-size: 44px; font-weight: 800; letter-spacing: .16em; white-space: nowrap; }
+  .info i { width: 3px; height: 46px; background: rgba(255, 243, 236, .45); }
+  .nuvinha { left: 2905px; top: 150px; width: 430px; }
+
+  /* painel das costas (atravessa a emenda: metade em cada ponta da imagem) */
+  .painel { top: 120px; height: 860px; background: #CDB8FF; color: var(--roxo); }
+  .painel--esq { left: -60px; width: 600px; border-radius: 0 48px 48px 0; padding: 54px 50px 0 110px; }
+  .painel--dir { right: -60px; width: 590px; border-radius: 48px 0 0 48px; padding: 50px 120px 0 52px; }
+  .painel h4 { margin: 0 0 10px; font: 800 30px/1 'Figtree', sans-serif; letter-spacing: .2em; }
+  .painel p { margin: 0 0 30px; font: 600 27px/1.32 'Figtree', sans-serif; }
+  .selinhos { display: flex; gap: 14px; margin: 6px 0 30px; }
+  .selinhos span { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--roxo);
+    font: 900 16.5px/1.05 'Figtree', sans-serif; text-align: center; letter-spacing: 0; }
+  .barras { display: flex; align-items: flex-end; gap: 0; height: 120px; padding: 14px 18px 10px; border-radius: 12px; background: #fff; width: 380px; }
+  .barras b { display: block; height: 100%; background: #12051C; }
+  .tabela { border: 4px solid var(--roxo); border-radius: 14px; padding: 22px 26px; background: #F4EEFF; }
+  .tabela h4 { font: 900 40px/1 'Fraunces', serif; letter-spacing: -.01em; margin-bottom: 8px; font-variation-settings: "SOFT" 100; }
+  .tabela .porcao { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 10px solid var(--roxo); font: 600 24px/1.2 'Figtree', sans-serif; }
+  .tabela div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 2px solid rgba(58, 15, 92, .35); font: 700 25px/1.1 'Figtree', sans-serif; }
+  .tabela div:last-child { border-bottom: 0; }
+  .painel--dir .logo-mini { width: 250px; margin-top: 26px; }
+</style>
+<body>
+  <svg id="ceu" viewBox="0 0 4096 1100" aria-hidden="true"></svg>
+
+  <img class="camada logo" src="../midia/marca/logo-nuvem.png" alt="">
+  <div class="camada acai fr">Açaí</div>
+  <div class="camada polpa fr">polpa pura do Pará</div>
+  <div class="camada info fg"><span>5 L</span><i></i><span>PRONTO PRA BATER</span><i></i><span>AÇAÍ PURO</span></div>
+  <img class="camada nuvinha" src="../midia/marca/nuvinha.svg" alt="">
+
+  <div class="camada painel painel--esq">
+    <h4>INGREDIENTES</h4>
+    <p>Polpa de açaí (<em>Euterpe oleracea</em>) e água. Sem xarope, sem conservante, sem corante.</p>
+    <h4>CONSERVAÇÃO</h4>
+    <p>Manter congelado a −18 °C. Depois de descongelado, não congelar de novo.</p>
+    <h4>FEITO EM BELÉM, PA</h4>
+    <p>@ceuroxo.acai · marca fictícia</p>
+    <div class="selinhos"><span>−18<br>°C</span><span>100%<br>POLPA</span><span>SEM<br>XAROPE</span><span>PA</span></div>
+    <div class="barras" id="barras"></div>
+  </div>
+
+  <div class="camada painel painel--dir">
+    <div class="tabela">
+      <h4>Informação nutricional</h4>
+      <p class="porcao">Porção de 100 g (1/2 xícara)</p>
+      <div><span>Valor energético</span><span>58 kcal</span></div>
+      <div><span>Carboidratos</span><span>6,2 g</span></div>
+      <div><span>Açúcares adicionados</span><span>0 g</span></div>
+      <div><span>Proteínas</span><span>0,8 g</span></div>
+      <div><span>Gorduras totais</span><span>3,9 g</span></div>
+      <div><span>Fibras alimentares</span><span>2,6 g</span></div>
+      <div><span>Sódio</span><span>5 mg</span></div>
+    </div>
+    <img class="logo-mini" src="../midia/marca/logo-roxo.png" alt="">
+  </div>
+
+  <script type="module">
+    import { defs, estrelas, faixaNuvens, nuvem, cacho, gota, semente } from './desenho.js';
+    const svg = document.getElementById('ceu');
+    svg.innerHTML = `<defs>${defs}</defs>
+      ${estrelas(560, 30, 3000, 560, 150, 11)}
+      <!-- nuvenzinhas soltas no céu -->
+      ${nuvem(1500, 250, 260)}${nuvem(2560, 210, 200)}${nuvem(3350, 560, 240)}${nuvem(760, 620, 220)}
+      <!-- cacho à esquerda com açaí pingando -->
+      ${cacho(1180, 470, 1.25)}
+      ${gota(1150, 760, 26)}${gota(1250, 860, 20)}
+      <!-- chão de nuvens -->
+      ${faixaNuvens(540, 3560, 1150, 460, 21)}`;
+    // código de barras de mentira (larguras fixas pela semente)
+    const r = semente(8), barras = document.getElementById('barras');
+    for (let i = 0; i < 58; i++) { const b = document.createElement('b'); b.style.width = (1 + Math.floor(r() * 4)) + 'px'; b.style.marginRight = (2 + Math.floor(r() * 4)) + 'px'; if (i % 19 === 0) b.style.height = '112%'; barras.append(b); }
+  </script>
+</body>

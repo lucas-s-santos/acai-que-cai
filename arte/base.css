@@ -1,0 +1,11 @@
+/* Base das peças de arte (renderizadas por ferramentas/renderizar-arte.mjs). Mesma paleta do site. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..900,0..100,0..1;1,9..144,500..900,0..100,0..1&family=Figtree:wght@400;500;600;700;800;900&display=block');
+:root {
+  --noite: #12051C; --ceu: #1F0833; --roxo: #3A0F5C; --acai: #4E0B47; --lilas: #B59BFF;
+  --nuvem: #FFF3EC; --palmeira: #3DDC97; --palmeira-escura: #0B4D3A; --rosa: #FFA6CF; --sol: #FF6A2B;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+.fr { font-family: 'Fraunces', Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 0; }
+.fr--torta { font-variation-settings: "SOFT" 100, "WONK" 1; }
+.fg { font-family: 'Figtree', system-ui, sans-serif; }

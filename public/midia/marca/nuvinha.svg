@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 494" width="520" height="494">
+  <!-- Nuvinha, a mascote da Céu Roxo: uma nuvem que chove açaí. Desenho chapado, no estilo do rótulo. -->
+  <defs>
+    <linearGradient id="corpo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#FFF3EC"/><stop offset="1" stop-color="#E3D3FF"/>
+    </linearGradient>
+    <radialGradient id="gota" cx=".38" cy=".62" r=".7">
+      <stop offset="0" stop-color="#8B3FA8"/><stop offset=".55" stop-color="#4E0B47"/><stop offset="1" stop-color="#2A0630"/>
+    </radialGradient>
+    <path id="g" d="M0-40C0-40 26-9 26 9A26 26 0 0 1-26 9C-26-9 0-40 0-40Z"/>
+  </defs>
+  <!-- sombra rosada embaixo da nuvem -->
+  <ellipse cx="262" cy="316" rx="196" ry="26" fill="#FFA6CF" opacity=".55"/>
+  <!-- corpo: círculos fundidos -->
+  <g fill="url(#corpo)">
+    <circle cx="170" cy="196" r="98"/>
+    <circle cx="292" cy="158" r="124"/>
+    <circle cx="408" cy="226" r="84"/>
+    <circle cx="98" cy="254" r="66"/>
+    <rect x="98" y="214" width="352" height="104" rx="52"/>
+  </g>
+  <!-- rosto -->
+  <g transform="translate(262 236)">
+    <ellipse cx="-44" cy="0" rx="15" ry="21" fill="#12051C"/>
+    <ellipse cx="44" cy="0" rx="15" ry="21" fill="#12051C"/>
+    <circle cx="-39" cy="-8" r="5.5" fill="#fff"/>
+    <circle cx="49" cy="-8" r="5.5" fill="#fff"/>
+    <ellipse cx="-82" cy="30" rx="24" ry="13" fill="#FFA6CF" opacity=".85"/>
+    <ellipse cx="82" cy="30" rx="24" ry="13" fill="#FFA6CF" opacity=".85"/>
+    <path d="M-22 30Q0 52 22 30" fill="none" stroke="#12051C" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <!-- chuva de açaí -->
+  <g fill="url(#gota)">
+    <use href="#g" transform="translate(176 392) scale(.9)"/>
+    <use href="#g" transform="translate(268 446) scale(1.05)"/>
+    <use href="#g" transform="translate(362 386) scale(.82)"/>
+  </g>
+  <g fill="#fff" opacity=".6">
+    <ellipse cx="168" cy="396" rx="5" ry="9"/>
+    <ellipse cx="259" cy="451" rx="6" ry="10"/>
+    <ellipse cx="355" cy="390" rx="4.5" ry="8"/>
+  </g>
+</svg>

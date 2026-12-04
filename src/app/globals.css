@@ -1,0 +1,1023 @@
+/* =========================================================================
+   Céu Roxo · estilo
+   Regra da casa: nada fica escondido pelo CSS. Estado inicial de animação
+   (opacidade 0, deslocado) é sempre aplicado pelo site.js — se o JS ou a CDN
+   falhar, o site continua inteiro e legível.
+   ========================================================================= */
+
+/* Reserva com a largura da Fraunces: enquanto a fonte web não chega (ou se não chegar), o título
+   gigante sem quebra ("Açaí que cai", 11vw) não estoura a tela e não "pula" quando a fonte chega.
+   Georgia Bold é a serifada mais parecida que existe em todo aparelho (Windows, Mac, iPhone). */
+@font-face {
+  font-family: 'Fraunces Reserva';
+  src: local('Georgia Bold'), local('Georgia-Bold'), local('Georgia');
+  font-weight: 500 900;
+  size-adjust: 96%;
+}
+
+/* Paleta do céu ao entardecer: noite → roxo → lilás → rosa, com o verde da palmeira e o laranja do
+   sol como únicos contrastes quentes/frios. */
+:root {
+  --roxo: #3A0F5C;
+  --ceu-fundo: #1F0833;
+  --noite: #12051C;
+  --acai: #4E0B47;
+  --lilas: #B59BFF;
+  --nuvem: #FFF3EC;
+  --palmeira: #3DDC97;
+  --palmeira-escura: #0B4D3A;
+  --rosa: #FFA6CF;
+  --sol: #FF6A2B;
+
+  --fonte-titulo: var(--font-fraunces), 'Fraunces Reserva', Georgia, serif;
+  --fonte-texto: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --margem: clamp(20px, 4.4vw, 72px);
+  --cab: 96px;
+  --raio-secao: clamp(28px, 3.4vw, 56px);
+  /* mesma família de curva do GSAP (expo.out) pras transições de CSS */
+  --curva: cubic-bezier(.16, 1, .3, 1);
+  --foco: var(--rosa);
+
+  /* linha pontilhada de bolinhas, reaproveitada em vários lugares */
+  --pontos-palmeira: radial-gradient(circle, var(--palmeira) 2.6px, transparent 3.1px) 0 50% / 14px 8px repeat-x;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+/* fundo da página só no html: o body sem fundo deixa camadas fixas aparecerem (armadilha do canvas) */
+html { background: var(--ceu-fundo); color: var(--nuvem); overflow-x: clip; -webkit-text-size-adjust: 100%; }
+/* Fraunces com as quinas macias (SOFT): a letra parece moldada em massa, como o açaí. Herda pra todo
+   mundo; a Figtree não tem esse eixo e simplesmente ignora. */
+html { font-variation-settings: "SOFT" 100, "WONK" 0; }
+body {
+  margin: 0; overflow-x: clip;
+  font-family: var(--fonte-texto); font-size: 1rem; line-height: 1.6; font-weight: 500;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3, p, ul, ol, figure, blockquote, fieldset { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+strong { font-weight: 700; }
+[hidden] { display: none !important; }
+[tabindex="-1"]:focus { outline: none; }
+::selection { background: var(--rosa); color: var(--noite); }
+
+[data-tema="claro"] { --foco: var(--noite); }
+/* o anel segue a superfície onde o controle está, não o tema da seção: os cartões roxos dentro do
+   contato (seção clara) ficavam com anel noite sobre roxo, invisível */
+.contato__lado, .estudio, .combo { --foco: var(--rosa); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.pular {
+  position: fixed; z-index: 200; left: 16px; top: -80px; padding: 14px 22px; border-radius: 999px;
+  background: var(--rosa); color: var(--noite); font-weight: 700; text-decoration: none;
+}
+.pular:focus { top: 16px; }
+
+/* Grão de filme por cima de tudo. Overlay: o cinza médio não muda a cor, só dá textura. Só com mouse:
+   no celular a mistura da tela inteira a cada quadro da rolagem era o que mais travava */
+@media (hover: hover) and (pointer: fine) {
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: 80; pointer-events: none;
+    background: url(/midia/texturas/grao.png) 0 0 / 220px;
+    opacity: .14; mix-blend-mode: overlay;
+  }
+}
+
+/* ---------- Tipografia ---------- */
+.rotulo {
+  display: inline-flex; align-items: center; gap: .8em; margin-bottom: 1.6rem;
+  font: 700 .76rem/1 var(--fonte-texto); letter-spacing: .24em; text-transform: uppercase;
+  color: var(--roxo);
+}
+.rotulo::before { content: ''; flex: none; width: .62em; height: .62em; border-radius: 50%; background: var(--palmeira); }
+.rotulo--claro { color: var(--nuvem); }
+.rotulo--noite { color: var(--noite); }
+.rotulo--noite::before { background: var(--noite); }
+
+/* Serifada pesada em caixa baixa: mais larga que uma grotesca condensada, então os tamanhos são ~15%
+   menores. Entrelinha .92 (e não .86): a caixa baixa tem descendente (q, ç, p) e acento por cima. */
+.titulo-xxl, .titulo-xl, .titulo-l, .titulo-tela, .hero__grande, .hero__rota {
+  font-family: var(--fonte-titulo); font-weight: 800; line-height: .92; letter-spacing: -.03em;
+}
+.titulo-xxl, .titulo-xl, .titulo-l, .titulo-tela { text-wrap: balance; }
+.titulo-xxl { font-size: clamp(2.9rem, 8.8vw, 10.6rem); }
+.titulo-xl { font-size: clamp(2.6rem, 6.4vw, 7.4rem); }
+.titulo-l { font-size: clamp(2.2rem, 4.4vw, 5rem); line-height: .95; }
+.titulo-xl--rosa { color: var(--rosa); }
+.lead { font-size: clamp(1.08rem, 1.42vw, 1.4rem); line-height: 1.5; font-weight: 500; max-width: 40ch; }
+
+.destaque-palmeira { color: var(--palmeira); }
+.destaque-palmeira-escura { color: var(--palmeira-escura); }
+.destaque-rosa { color: var(--rosa); }
+.destaque-roxo { color: var(--roxo); }
+
+/* Pedaços do componente <Dividido> (data-split / data-acende).
+   A máscara corta o movimento, mas com folga em cima e embaixo pra não comer acento nem cedilha. */
+.split { display: inline; }
+.mascara {
+  display: inline-block; vertical-align: top; overflow: hidden;
+  padding: .2em .06em .16em; margin: -.2em -.06em -.16em;
+}
+.palavra, .letra { display: inline-block; }
+.palavra { white-space: nowrap; }
+
+/* ---------- Botões ---------- */
+.botao {
+  --b-fundo: var(--rosa); --b-texto: var(--roxo);
+  --b-hover: var(--nuvem); --b-texto-hover: var(--roxo);
+  --b-seta-fundo: var(--roxo); --b-seta-cor: var(--rosa);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 16px;
+  min-height: 58px; padding: 6px 6px 6px 28px; border: 0; border-radius: 999px;
+  background: var(--b-fundo); color: var(--b-texto);
+  font: 700 .84rem/1 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  cursor: pointer; transition: color .6s var(--curva);
+}
+/* a cor nova sobe por trás, com a borda de cima curvada como um líquido que enche */
+.botao::before {
+  content: ''; position: absolute; z-index: -1; left: -15%; right: -15%; top: 0; height: 100%;
+  background: var(--b-hover);
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  transform: translateY(102%);
+  transition: transform .7s var(--curva), border-radius .7s var(--curva);
+}
+.botao:hover::before, .botao:focus-visible::before { transform: translateY(0); border-radius: 0; }
+.botao:hover, .botao:focus-visible { color: var(--b-texto-hover); }
+.botao__seta {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
+  background: var(--b-seta-fundo); color: var(--b-seta-cor);
+}
+.botao__seta svg { width: 20px; height: 20px; }
+.botao:hover .botao__seta svg, .botao:focus-visible .botao__seta svg { animation: seta-passa .8s var(--curva); }
+@keyframes seta-passa {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(140%); }
+  46% { transform: translateX(-140%); }
+  100% { transform: translateX(0); }
+}
+.botao--nuvem { --b-fundo: var(--nuvem); --b-hover: var(--rosa); }
+.botao--roxo {
+  --b-fundo: var(--roxo); --b-texto: var(--nuvem);
+  --b-hover: var(--palmeira-escura); --b-texto-hover: var(--nuvem);
+  --b-seta-fundo: var(--rosa); --b-seta-cor: var(--roxo);
+}
+.link-simples {
+  min-height: 44px; padding: 0 6px; border: 0; background: none; cursor: pointer;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 4px;
+}
+
+/* ---------- Cabeçalho ---------- */
+/* Uma pílula escura flutuando: logo · seções (a da tela acesa) · horário e sacola. Some ao descer e volta
+   ao subir (coreografia.ts). Fundo quase opaco em vez de desfoque: desfocar o que passa por baixo a cada
+   quadro da rolagem pesava no celular. */
+.cabecalho {
+  position: fixed; z-index: 100; top: 14px; left: 0; right: 0; padding-inline: var(--margem);
+  pointer-events: none; transition: transform .8s var(--curva);
+}
+.cabecalho--escondido { transform: translateY(calc(-100% - 24px)); }
+.cabecalho__barra {
+  display: flex; align-items: center; gap: 10px; max-width: 1320px; height: 64px; margin-inline: auto; padding: 0 8px 0 24px;
+  border-radius: 999px; pointer-events: auto; color: var(--nuvem);
+  background: rgba(18, 5, 28, .88); box-shadow: 0 18px 44px rgba(8, 2, 14, .32), inset 0 0 0 1px rgba(255, 243, 236, .1);
+}
+.cabecalho__logo { flex: none; display: grid; place-items: center; height: 44px; margin-right: auto; transition: transform .6s var(--curva); }
+.cabecalho__logo:hover { transform: rotate(-3deg) scale(1.04); }
+.cabecalho__logo img { width: auto; height: 30px; }
+.cabecalho__nav { display: flex; gap: 2px; }
+.cabecalho__nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  color: rgba(255, 243, 236, .8); font: 700 .8rem/1 var(--fonte-texto); transition: color .3s, background-color .3s;
+}
+.cabecalho__nav a:hover { color: var(--nuvem); background: rgba(255, 243, 236, .08); }
+.cabecalho__nav a[aria-current] { color: var(--roxo); background: var(--rosa); }
+.cabecalho__acoes { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.cabecalho__sacola {
+  position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; border-radius: 999px;
+  background: var(--rosa); color: var(--roxo); font: 800 .74rem/1 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  transition: background-color .3s, transform .6s var(--curva);
+}
+.cabecalho__sacola svg { width: 20px; height: 20px; }
+.cabecalho__sacola:hover { background: var(--nuvem); }
+.cabecalho__sacola .contador { margin-left: 0; }
+.cabecalho__menu {
+  display: none; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 243, 236, .1); color: var(--nuvem); font: 800 .74rem/1 var(--fonte-texto); letter-spacing: .1em; text-transform: uppercase;
+}
+.cabecalho__menu svg { width: 20px; height: 20px; }
+.cabecalho :focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+/* aberto/fechado agora (Situacao.tsx) */
+.situacao { display: inline-flex; align-items: center; gap: 9px; padding: 0 8px; font: 700 .72rem/1 var(--fonte-texto); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: rgba(255, 243, 236, .82); }
+.situacao::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sol); box-shadow: 0 0 0 4px rgba(255, 106, 43, .22); }
+.situacao--aberto::before { background: var(--palmeira); box-shadow: 0 0 0 4px rgba(61, 220, 151, .25); }
+
+/* menu de tela cheia (celular): um pedaço de céu com as seções grandonas */
+.menu {
+  width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 14px var(--margem) 28px; border: 0;
+  flex-direction: column; gap: 24px; overflow-y: auto; pointer-events: auto; color: var(--nuvem);
+  background:
+    url(/midia/texturas/nuvens.webp) 30% calc(100% + 470px) / 1100px auto repeat-x,
+    radial-gradient(90% 45% at 50% 100%, rgba(255, 166, 207, .45), rgba(255, 166, 207, 0) 70%),
+    linear-gradient(180deg, var(--noite), var(--ceu-fundo) 50%, #45136A);
+}
+.menu[open] { display: flex; animation: menu-entra .5s var(--curva); }
+.menu::backdrop { background: var(--noite); }
+@keyframes menu-entra { from { opacity: 0; translate: 0 -14px; } }
+.menu__topo { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding-left: 10px; }
+.menu__topo img { width: 120px; height: auto; }
+.menu__fechar { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: var(--rosa); color: var(--roxo); cursor: pointer; }
+.menu__fechar svg { width: 20px; height: 20px; }
+.menu__links { display: grid; gap: 4px; margin-top: 3vh; }
+.menu__links a {
+  display: flex; align-items: baseline; gap: 14px; padding: 8px 0; color: var(--nuvem); text-decoration: none;
+  font: 800 clamp(2.3rem, 11vw, 4.2rem)/1 var(--fonte-titulo); letter-spacing: -.03em;
+  animation: menu-link .7s var(--curva) both; animation-delay: calc(.1s + var(--i) * .06s);
+}
+.menu__links a small { font: 700 .78rem/1 var(--fonte-texto); letter-spacing: .12em; color: var(--lilas); }
+.menu__links a[aria-current] { color: var(--rosa); }
+@keyframes menu-link { from { opacity: 0; translate: 0 26px; } }
+.menu__rodape { display: grid; gap: 14px; margin-top: auto; }
+.menu__rodape .situacao { padding: 0; }
+.menu__rodape p { font-size: .94rem; color: rgba(255, 243, 236, .78); }
+.menu__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.menu__insta { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; text-decoration: none; }
+.menu__insta svg { width: 20px; height: 20px; }
+
+/* ---------- Botões flutuantes ---------- */
+.flutuantes {
+  position: fixed; z-index: 90; right: var(--margem); bottom: 26px; display: flex; gap: 12px;
+  transition: opacity .5s var(--curva), transform .7s var(--curva);
+}
+/* No contato e no rodapé eles saem: o formulário já tem a chamada, e ali eles cobriam o logo gigante,
+   os links sociais e a mascote. "Licença": saem por um instante enquanto um texto da história passa
+   por baixo deles. Só o site.js põe essas classes (sem JS os botões ficam sempre). */
+.flutuantes--fora, .flutuantes--licenca {
+  opacity: 0; visibility: hidden; transform: translateY(30px) scale(.85);
+  transition: opacity .4s, transform .6s var(--curva), visibility 0s .6s;
+}
+.flutuante {
+  display: grid; justify-items: center; align-content: center; gap: 5px;
+  width: 72px; height: 72px; border-radius: 50%; text-decoration: none;
+  font: 700 .6rem/1 var(--fonte-texto); letter-spacing: .07em; text-transform: uppercase;
+  box-shadow: 0 14px 34px rgba(20, 6, 30, .38);
+  transition: transform .7s var(--curva), background-color .5s var(--curva), color .5s var(--curva);
+}
+.flutuante svg { width: 24px; height: 24px; transition: transform .7s var(--curva); }
+.flutuante:hover { transform: translateY(-5px) rotate(-8deg); }
+.flutuante:hover svg { transform: scale(1.12); }
+/* passa por cima de fundo claro e escuro: anel em duas cores aparece nos dois */
+.flutuante:focus-visible { outline: 3px solid var(--noite); outline-offset: 3px; box-shadow: 0 0 0 9px var(--nuvem), 0 14px 34px rgba(20, 6, 30, .38); }
+.flutuante--whats { background: var(--palmeira); color: var(--noite); }
+.flutuante--pedido { background: var(--rosa); color: var(--roxo); }
+/* sobre seção clara (rosa/nuvem/lilás) o "Pedir" rosa sumia no fundo: inverte, como o cabeçalho */
+.flutuantes--claro .flutuante--pedido { background: var(--roxo); color: var(--rosa); }
+
+/* =========================================================================
+   HERO
+   ========================================================================= */
+.hero { position: relative; }
+.hero__palco { position: relative; }
+/* Céu de fim de tarde: noite em cima, o roxo esquentando pro rosa no horizonte (embaixo) */
+.hero__fundo {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 50% 112%, rgba(255, 166, 207, .5), rgba(255, 166, 207, 0) 62%),
+    linear-gradient(180deg, var(--noite) 0%, var(--ceu-fundo) 34%, #3B0E5E 78%, #5A1A6E 100%);
+}
+/* estrelas: pontinhos fixos em gradiente, nada de imagem. Só na metade de cima, onde o céu é noite */
+.hero__estrelas {
+  position: absolute; left: 0; right: 0; top: 0; height: 70vh; opacity: .75;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 27% 8%, #fff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 44% 22%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 63% 12%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 78% 26%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 91% 9%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 6% 42%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 86% 44%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 36% 38%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 57% 34%, #fff 50%, transparent 52%);
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+/* nuvens rosadas no horizonte, passando devagar (o site.js ainda sobe a camada com a rolagem) */
+.hero__nuvens {
+  /* o SVG tem 500 px de "chão" sólido embaixo das nuvens: a caixa desce os mesmos 500 px */
+  position: absolute; left: 0; right: 0; bottom: calc(-8vh - 500px); height: calc(62vh + 500px);
+  background: url(/midia/texturas/nuvens.webp) 0 100% / 1800px auto repeat-x;
+  opacity: .9;
+}
+/* nuvens soltas no meio do céu (açaí que cai do céu: o céu é cheio delas). Andam devagar pro lado
+   e o site.js ainda sobe a camada com a rolagem, mais rápido que as estrelas e mais devagar que o horizonte */
+.hero__nuvens-altas {
+  position: absolute; inset: -6% 0 -40%;
+  background: url(/midia/texturas/nuvens-altas.webp) 0 0 / 1600px auto repeat;
+}
+/* no computador as nuvens andam devagar pro lado: a camada é mais larga que a tela e desliza com
+   translate (só o compositor trabalha; background-position repintava a camada inteira a cada quadro) */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .hero__nuvens { right: auto; width: calc(100% + 1800px); animation: nuvens-passam 140s linear infinite; }
+  .hero__nuvens-altas { left: -1600px; right: auto; width: calc(100% + 1600px); animation: nuvens-altas-passam 210s linear infinite; }
+}
+@keyframes nuvens-passam { to { translate: -1800px 0; } }
+@keyframes nuvens-altas-passam { to { translate: 1600px 0; } }
+.hero__brilho {
+  position: absolute; left: 0; right: 0; margin-inline: auto; top: calc(56.5vh - 46vmin); /* centro no y −0.13 do pote */
+  width: 92vmin; height: 92vmin; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(181, 155, 255, .62), rgba(181, 155, 255, .22) 52%, rgba(181, 155, 255, 0));
+}
+.hero__vinheta {
+  position: absolute; left: 0; right: 0; top: 0; height: 100vh;
+  background: radial-gradient(130% 95% at 50% 48%, transparent 42%, rgba(16, 4, 26, .72));
+}
+
+.tela { position: relative; z-index: 1; height: 100vh; min-height: 620px; padding: calc(var(--cab) + 1vh) var(--margem) 4.5vh; }
+.tela__conteudo { position: relative; height: 100%; }
+
+/* Com o JS confirmado, as telas viram camadas num palco preso e o scroll troca uma pela outra */
+.coreografia .hero { height: 600vh; }
+.coreografia .hero__palco { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.coreografia .tela { position: absolute; inset: 0; height: auto; min-height: 0; }
+/* A classe "coreografia" já nasce no <head> (antes da 1ª pintura). Até o site.js montar a linha do tempo
+   e marcar "hero-pronto", as telas 2 a 4 ficam guardadas, senão apareceriam sobrepostas à 1 por um instante.
+   A tela 1 só espera o "intro-espera" do <head> (no máx. 1,8 s): em rede lenta ela aparece parada, legível,
+   em vez de um hero vazio até o JS chegar. Escondido só quando o JS já rodou: sem JS tudo aparece. */
+.coreografia:not(.hero-pronto) .tela:not(.tela--1), .intro-espera .tela--1 { visibility: hidden; }
+
+/* Tela 1 */
+.tela--1 .tela__conteudo { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; text-align: center; }
+.hero__legenda {
+  display: flex; align-items: center; gap: 14px; margin-top: .6vh;
+  font: 700 .78rem/1 var(--fonte-texto); letter-spacing: .3em; text-transform: uppercase; color: var(--nuvem);
+}
+.ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--palmeira); }
+.hero__titulo { display: flex; flex-direction: column; align-items: center; width: 100%; font-size: 1rem; }
+.hero__grande {
+  display: block; margin-top: 1.6vh; white-space: nowrap;
+  font-size: 14vw; line-height: .9; letter-spacing: -.035em; color: var(--rosa);
+  /* só aqui as letras "tortas" da Fraunces (WONK): o título principal pode ser esquisito, o resto não */
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.hero__rota {
+  display: flex; align-items: center; gap: 2vw; width: 100%; margin-top: 9.5vh;
+  font-size: 3.9vw; line-height: 1; letter-spacing: -.015em; color: var(--nuvem);
+}
+.rota__ponta { white-space: nowrap; }
+.rota__linha { flex: 1; height: 8px; background: var(--pontos-palmeira); }
+.hero__rodape { grid-row: 4; display: flex; justify-content: space-between; align-items: flex-end; width: 100%; text-align: left; }
+.hero__chamada { display: grid; justify-items: start; gap: 22px; max-width: 380px; }
+.hero__chamada p { font-size: .98rem; line-height: 1.6; color: rgba(255, 243, 236, .88); }
+.hero__rolar {
+  position: absolute; left: 0; right: 0; bottom: 0; margin-inline: auto; width: fit-content;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font: 700 .66rem/1 var(--fonte-texto); letter-spacing: .34em; text-transform: uppercase; color: rgba(255, 243, 236, .8);
+}
+.hero__rolar-linha { position: relative; width: 2px; height: 44px; overflow: hidden; background: rgba(255, 243, 236, .2); }
+.hero__rolar-linha::after {
+  content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 50%; background: var(--rosa);
+  animation: rolar 2.2s var(--curva) infinite;
+}
+@keyframes rolar { 0% { transform: translateY(-100%); } 100% { transform: translateY(220%); } }
+
+/* Telas 2 e 4: texto na metade esquerda, o pote ocupa a direita */
+.tela__lado { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 47vw; }
+.titulo-tela { font-size: clamp(2.8rem, 7.2vw, 8.6rem); color: var(--rosa); }
+.titulo-tela--menor { font-size: clamp(2.4rem, 5.6vw, 6.8rem); line-height: .92; }
+.hero__manifesto {
+  margin-top: 4.5vh; max-width: 30ch;
+  font: 600 clamp(1.25rem, 1.95vw, 2rem)/1.24 var(--fonte-titulo); letter-spacing: -.01em; color: var(--nuvem);
+}
+.tela4__texto { margin: 4vh 0 4.5vh; max-width: 40ch; font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.6; color: rgba(255, 243, 236, .9); }
+
+/* Tela 3: menos respiro embaixo, pro pote não pousar em cima dos ícones em 1280×800 */
+.tela--3 { padding-bottom: 2.5vh; }
+.tela--3 .tela__conteudo { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; text-align: center; }
+.tela3__rotulo { margin: 1vh 0 2.4vh; }
+.titulo-textura { font-size: clamp(2.8rem, 6.8vw, 8rem); white-space: nowrap; line-height: .95; }
+/* textura dentro da letra: nuvens recortadas pelo texto. Ladrilho grande (760px) e só rosa
+   mais escuro + lilás sobre o rosa: a letra continua rosa na maior parte e a palavra se lê antes da estampa */
+.titulo-textura, .titulo-textura.dividido .letra {
+  background: url(/midia/texturas/letra.svg) 0 0 / 760px auto, var(--rosa);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.titulo-textura.dividido { background: none; -webkit-text-fill-color: currentColor; color: var(--rosa); }
+.tela3__texto {
+  position: absolute; left: 0; top: 40%; max-width: 25ch; text-align: left;
+  font-size: 1rem; line-height: 1.6; color: rgba(255, 243, 236, .9);
+}
+/* em fila no centro, embaixo do pote, longe dos botões flutuantes */
+.icones-circulo { grid-row: 4; display: flex; justify-content: center; align-items: flex-start; gap: 7vw; width: 100%; }
+.icone-circulo {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; width: 200px;
+  text-align: center; font-size: .86rem; line-height: 1.35; color: rgba(255, 243, 236, .88);
+}
+.icone-circulo strong {
+  display: block; margin-bottom: 4px;
+  font: 800 1.35rem/1 var(--fonte-titulo); letter-spacing: -.02em; color: var(--nuvem);
+}
+.icone-circulo__disco {
+  --icone-fundo: var(--palmeira);
+  display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%;
+  background: var(--palmeira); color: var(--noite);
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .14);
+}
+.icone-circulo__disco svg { width: 34px; height: 34px; }
+.icone-circulo:nth-child(2) .icone-circulo__disco { --icone-fundo: var(--lilas); background: var(--lilas); }
+.icone-circulo:nth-child(3) .icone-circulo__disco { --icone-fundo: var(--rosa); background: var(--rosa); color: var(--roxo); }
+
+/* Palco do pote 3D: fixo e acima dos títulos E das seções (z 3 > 2, por isso fica fora do <main>),
+   transparente pro clique. Cabeçalho (100) e flutuantes (90) continuam por cima. */
+.pote-palco {
+  position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity 1.4s var(--curva), visibility 0s 1.4s;
+}
+.pote-ok .pote-palco { opacity: 1; visibility: visible; transition: opacity 1.4s var(--curva); animation: pote-flutua 3.8s ease-in-out infinite alternate; }
+/* o pote parado boia aqui, no compositor (o 3D só redesenha quando a rolagem ou o mouse mexem) */
+@keyframes pote-flutua { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+.pote-ok .pote-palco.pote-palco--fora { visibility: hidden; animation-play-state: paused; }
+/* seção com animação infinita fora da tela (Coreografia.tsx): tudo pausado lá dentro */
+.anima-parada, .anima-parada *, .anima-parada::before, .anima-parada::after { animation-play-state: paused !important; }
+
+/* Reserva sem WebGL: o próprio pote, renderizado do 3D (midia/pote-fechado.png, ver npm run arte) */
+.pote-reserva {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 30vh; margin-inline: auto;
+  width: min(34vw, 50vh); aspect-ratio: 1;
+  rotate: -4deg;
+}
+.pote-reserva img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 40px 50px rgba(14, 4, 22, .55)); }
+.coreografia .pote-reserva { opacity: 0; visibility: hidden; transition: opacity 1s var(--curva); }
+.coreografia.sem-pote .pote-reserva { opacity: 1; visibility: visible; }
+
+/* =========================================================================
+   Seções: cada uma sobe por cima da anterior com cantos redondos
+   ========================================================================= */
+main > section, .faixa, .rodape { position: relative; z-index: 2; }
+.secao-sobe { border-radius: var(--raio-secao) var(--raio-secao) 0 0; margin-top: calc(var(--raio-secao) * -1); }
+
+/* Selo de texto circular girando */
+.selo-giro { position: relative; display: grid; place-items: center; width: 176px; aspect-ratio: 1; flex: none; }
+/* anel em Figtree (estreita): na Fraunces o texto não cabia na volta e as letras se atropelavam */
+.selo-giro__anel {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  font: 800 15px var(--fonte-texto); letter-spacing: .08em; fill: currentColor;
+}
+.selo-giro__centro { width: 76px; height: 76px; padding: 18px; border-radius: 50%; }
+.selo-giro--roxo { color: var(--roxo); }
+.selo-giro--roxo .selo-giro__centro { background: var(--roxo); color: var(--rosa); }
+.selo-giro--rosa { color: var(--rosa); }
+
+/* ---------- Monte o seu ---------- */
+.monte { background: var(--rosa); color: var(--roxo); padding: 20vh var(--margem) 16vh; }
+/* gotas de purê penduradas na borda de cima: é onde o derrame do pote "cai" */
+.escorrido {
+  position: absolute; left: 0; top: 0; width: 100%; height: clamp(70px, 8.4vw, 120px);
+  fill: #3E1147; pointer-events: none; transform-origin: 50% 0;
+  filter: drop-shadow(0 6px 0 rgba(58, 15, 92, .14));
+}
+.escorrido__brilho { fill: rgba(255, 243, 236, .34); }
+.monte__cabeca { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 22px 5vw; margin-bottom: 6vh; }
+.monte__cabeca .rotulo { grid-column: 1 / -1; }
+.monte .titulo-xl { color: var(--roxo); }
+
+/* o estúdio: um pedaço do céu do hero. Esquerda: o copo (canvas 2D) com a Nuvinha em cima e as
+   etiquetas das camadas do lado. Direita: os ingredientes. Embaixo: o nome do copo, o total e a sacola.
+   Nada aqui anima sozinho (o céu é parado): parado, o montador não gasta nada. */
+.estudio {
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(360px, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  height: min(92vh, 880px); min-height: 680px; overflow: hidden; border-radius: 40px;
+  box-shadow: 0 40px 80px rgba(58, 15, 92, .3); color: var(--nuvem); --foco: var(--rosa);
+}
+.estudio__ceu {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    url(/midia/texturas/nuvens.webp) 22% calc(100% + 470px) / 1400px auto repeat-x,
+    radial-gradient(1.4px 1.4px at 14% 16%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 32% 9%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 58% 14%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 77% 24%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 88% 8%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 8% 38%, #fff 50%, transparent 52%),
+    radial-gradient(60% 50% at 28% 100%, rgba(255, 166, 207, .42), rgba(255, 166, 207, 0) 70%),
+    linear-gradient(180deg, var(--noite), var(--ceu-fundo) 45%, #45136A);
+}
+
+/* ---------- coluna do copo ---------- */
+.estudio__copo { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; min-height: 0; padding: 22px 0 14px 26px; }
+.tamanhos { display: flex; gap: 6px; justify-self: start; padding: 5px; border-radius: 999px; background: rgba(18, 5, 28, .5); }
+.tamanho {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px;
+  min-height: 48px; padding: 4px 16px 4px 10px; border: 0; border-radius: 999px; background: none; color: var(--nuvem);
+  cursor: pointer; text-align: left; transition: background-color .35s var(--curva), color .35s var(--curva);
+}
+.tamanho svg { grid-row: span 2; width: 30px; height: 26px; fill: rgba(255, 243, 236, .22); stroke: none; }
+.tamanho svg .linha { fill: none; stroke: var(--lilas); stroke-width: 2.2; stroke-linecap: round; }
+.tamanho__nome { font: 800 .86rem/1.1 var(--fonte-titulo); }
+.tamanho small { font: 700 .66rem/1.2 var(--fonte-texto); color: rgba(255, 243, 236, .65); font-variant-numeric: tabular-nums; }
+.tamanho:hover { background: rgba(255, 243, 236, .1); }
+.tamanho[aria-checked="true"] { background: var(--rosa); color: var(--roxo); }
+.tamanho[aria-checked="true"] small { color: rgba(58, 15, 92, .75); }
+.tamanho[aria-checked="true"] svg { fill: rgba(58, 15, 92, .25); }
+.tamanho[aria-checked="true"] svg .linha { stroke: var(--roxo); }
+
+/* o copo: canvas por cima de tudo; .copo__lugar diz onde o copo mora (o canvas mede ele) */
+.copo { position: relative; min-height: 0; }
+.copo__tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.copo__tela:active { cursor: grabbing; }
+.copo__lugar { position: absolute; left: 6%; width: 46%; top: clamp(96px, 20%, 150px); bottom: 0; pointer-events: none; }
+.copo__nuvinha { position: absolute; z-index: 2; left: calc(29% - clamp(56px, 6.2vw, 84px)); top: 0; width: clamp(112px, 12.4vw, 168px); pointer-events: none; }
+/* copo vazio: a Nuvinha fala (balão do lado dela) */
+.copo__vazio {
+  position: absolute; z-index: 3; left: calc(29% + clamp(50px, 5.4vw, 74px)); top: clamp(12px, 2vw, 26px); max-width: 230px;
+  padding: 12px 16px 13px; border-radius: 22px 22px 22px 6px; background: var(--nuvem); color: var(--roxo); pointer-events: none;
+  font: 600 .84rem/1.38 var(--fonte-texto); box-shadow: 0 14px 34px rgba(8, 2, 14, .38);
+  animation: balao-entra .7s var(--curva) .4s both;
+}
+.copo__vazio b { display: block; margin-top: 2px; font: 800 1.08rem/1.15 var(--fonte-titulo); color: var(--acai); }
+@keyframes balao-entra { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+
+/* a Nuvinha boia; chovendo ela fecha os olhos, treme e a barriga pega a cor do ingrediente */
+.nuvinha svg { display: block; width: 100%; height: auto; overflow: visible; animation: nuvinha-boia 3.4s ease-in-out infinite alternate; }
+@keyframes nuvinha-boia { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.nuvinha__barriga { fill: var(--barriga, transparent); opacity: 0; transition: opacity .3s, fill .3s; }
+.nuvinha__olhos-fechados { opacity: 0; }
+.nuvinha--chove svg { animation: nuvinha-chove .14s ease-in-out infinite alternate; }
+@keyframes nuvinha-chove { from { transform: translate(-1.5px, 1px) scale(1.02, .98); } to { transform: translate(1.5px, 0) scale(.99, 1.01); } }
+.nuvinha--chove .nuvinha__barriga { opacity: .55; }
+.nuvinha--chove .nuvinha__olhos-abertos { opacity: 0; }
+.nuvinha--chove .nuvinha__olhos-fechados { opacity: 1; }
+
+/* etiquetas das camadas: o canvas diz onde cada uma fica (transform), o CSS só desenha */
+.camadas { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.camada {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; height: 33px; max-width: 240px;
+  padding: 0 4px 0 12px; border-radius: 999px; background: rgba(18, 5, 28, .66); box-shadow: inset 0 0 0 1px rgba(255, 243, 236, .12);
+  font: 700 .8rem/1 var(--fonte-texto); white-space: nowrap; pointer-events: auto; cursor: grab; touch-action: none; user-select: none;
+  opacity: 0; transition: opacity .35s, background-color .3s, box-shadow .3s;
+}
+.camada--pronta { opacity: 1; }
+.camada:hover { background: rgba(58, 15, 92, .9); }
+.camada--arrastando { z-index: 2; cursor: grabbing; background: var(--roxo); box-shadow: 0 12px 30px rgba(8, 2, 14, .5), inset 0 0 0 2px var(--rosa); }
+.camada:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.camada__cor { flex: none; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 243, 236, .35); }
+.camada__nome { overflow: hidden; text-overflow: ellipsis; }
+.camada__tirar {
+  display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 243, 236, .1); color: var(--nuvem); cursor: pointer; transition: background-color .25s, color .25s;
+}
+.camada__tirar svg { width: 12px; height: 12px; }
+.camada__tirar:hover { background: var(--rosa); color: var(--roxo); }
+.camadas--muitas .camada { height: 26px; font-size: .7rem; }
+.camadas--muitas .camada__tirar { width: 20px; height: 20px; }
+.estudio--arrastando { cursor: grabbing; }
+
+/* medidor e ações embaixo do copo */
+.copo__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-right: 10px; }
+.medidor { display: flex; align-items: center; gap: 12px; min-width: 0; font: 700 .8rem/1.3 var(--fonte-texto); color: rgba(255, 243, 236, .8); }
+.medidor__trilho { position: relative; flex: none; width: 74px; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255, 243, 236, .16); }
+.medidor__trilho i { position: absolute; inset: 0 auto 0 0; width: var(--cheio); border-radius: inherit; background: linear-gradient(90deg, var(--lilas), var(--rosa)); transition: width .6s var(--curva); }
+.medidor__texto--pisca { animation: pisca-aviso .7s var(--curva); }
+@keyframes pisca-aviso { 0%, 100% { translate: 0; } 20% { translate: -5px; } 45% { translate: 4px; } 70% { translate: -2px; } }
+.medidor__maior {
+  margin-left: 4px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--rosa); color: var(--roxo);
+  font: 800 .74rem/1 var(--fonte-texto); cursor: pointer;
+}
+.copo__acoes { display: flex; gap: 4px; }
+.acao {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: rgba(255, 243, 236, .08); color: var(--nuvem); font: 700 .74rem/1 var(--fonte-texto); cursor: pointer;
+  transition: background-color .3s, opacity .3s;
+}
+.acao svg { width: 17px; height: 17px; }
+.acao:hover:not(:disabled) { background: rgba(255, 243, 236, .18); }
+.acao:disabled { opacity: .38; cursor: default; }
+
+/* ---------- painel dos ingredientes ---------- */
+.estudio__painel { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 26px 26px 16px 8px; }
+.painel__titulo { font: 800 clamp(1.4rem, 1.9vw, 1.9rem)/1 var(--fonte-titulo); letter-spacing: -.02em; color: var(--rosa); }
+.abas { display: flex; gap: 4px; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; background: rgba(18, 5, 28, .5); }
+.abas::-webkit-scrollbar { display: none; }
+.abas button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 0 auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: none; color: var(--nuvem); font: 700 .8rem/1 var(--fonte-texto); cursor: pointer; white-space: nowrap;
+  transition: background-color .35s var(--curva), color .35s var(--curva);
+}
+.abas button:hover { background: rgba(255, 243, 236, .12); }
+.abas button[aria-selected="true"] { background: var(--rosa); color: var(--roxo); }
+.abas b { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--roxo); color: var(--rosa); font-size: .68rem; }
+.ingredientes {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); align-content: start; gap: 12px;
+  min-height: 0; overflow-y: auto; padding: 4px 2px 8px; scrollbar-width: thin;
+}
+.ingrediente {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 8px 12px; border: 0; border-radius: 24px;
+  background: rgba(255, 243, 236, .07); box-shadow: inset 0 0 0 1px rgba(255, 243, 236, .08); color: var(--nuvem); text-align: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .3s, box-shadow .3s, translate .45s var(--curva), opacity .3s;
+}
+.ingrediente:hover { background: rgba(255, 243, 236, .14); translate: 0 -3px; }
+.ingrediente:active { translate: 0 1px; scale: .97; }
+.ingrediente__foto { width: 84px; height: 84px; margin: -4px 0 2px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 8px rgba(8, 2, 14, .35)); transition: scale .45s var(--curva); }
+.ingrediente:hover .ingrediente__foto { scale: 1.08; }
+.ingrediente__cor { width: 46px; height: 46px; margin: 14px 0 18px; border-radius: 50%; }
+.ingrediente__nome { font: 800 .9rem/1.12 var(--fonte-titulo); }
+.ingrediente small { font: 700 .68rem/1.3 var(--fonte-texto); color: rgba(255, 243, 236, .66); }
+.ingrediente--no-copo { box-shadow: inset 0 0 0 2px var(--rosa); }
+.ingrediente__vezes {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+  background: var(--rosa); color: var(--roxo); font: 800 .72rem/1 var(--fonte-texto);
+}
+.ingrediente--nao-cabe { opacity: .45; }
+.painel__dica { font-size: .82rem; line-height: 1.45; color: rgba(255, 243, 236, .62); }
+/* receitas da casa pra começar (só no computador: no celular o espaço é do copo) */
+.ideias { margin-top: auto; padding-top: 6px; }
+.ideias__titulo { margin-bottom: 10px; font: 700 .76rem/1 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--lilas); }
+.ideias__lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.ideia {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px 0 8px; border: 0; border-radius: 999px;
+  background: rgba(255, 243, 236, .1); color: var(--nuvem); font: 700 .8rem/1 var(--fonte-texto); cursor: pointer;
+  transition: background-color .3s, translate .4s var(--curva);
+}
+.ideia:hover { background: rgba(255, 166, 207, .24); translate: 0 -2px; }
+.ideia i { width: 18px; height: 24px; background-color: rgba(255, 243, 236, .18); clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); border-radius: 0 0 4px 4px; }
+
+/* a foto do ingrediente voando até a Nuvinha */
+.fantasma { position: fixed; z-index: 120; margin: 0; pointer-events: none; object-fit: contain; }
+
+/* ---------- conta (embaixo, as duas colunas) ---------- */
+.estudio__conta {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px 18px; margin: 0 16px 16px;
+  padding: 12px 12px 12px 26px; border-radius: 30px; background: rgba(18, 5, 28, .62);
+}
+.conta__texto { display: grid; flex: 1; min-width: 0; }
+.conta__texto span { overflow: hidden; font: 800 1.15rem/1.2 var(--fonte-titulo); white-space: nowrap; text-overflow: ellipsis; }
+.conta__texto small { overflow: hidden; font-size: .8rem; color: rgba(255, 243, 236, .72); white-space: nowrap; text-overflow: ellipsis; }
+.conta__total { font: 900 clamp(1.6rem, 2.4vw, 2.2rem)/1 var(--fonte-titulo); color: var(--rosa); font-variant-numeric: tabular-nums; }
+.estudio__conta .botao:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Do jeito certo (qualidade) ---------- */
+.qualidade { background: var(--roxo); color: var(--nuvem); padding: 22vh var(--margem) 22vh; overflow: hidden; }
+/* coluna do título larga o bastante pra "Sem enrolação." caber numa linha */
+.qualidade__topo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 4vw; }
+.qualidade .titulo-xl { margin-bottom: 4vh; }
+.qualidade .titulo-xl .destaque-rosa { display: block; }
+.qualidade__selos { position: relative; height: 460px; }
+/* anel pontilhado + brilho atrás dos selos: dá palco pra eles sem caixa nem moldura */
+.qualidade__selos::before, .qualidade__selos::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.qualidade__selos::before { right: calc(4% - 85px); top: -85px; width: 470px; height: 470px; background: radial-gradient(closest-side, rgba(255, 166, 207, .28), rgba(181, 155, 255, .12) 60%, transparent); }
+.qualidade__selos::after { right: calc(4% - 50px); top: -50px; width: 400px; height: 400px; border: 3px dotted rgba(61, 220, 151, .75); animation: girar 60s linear infinite; }
+@keyframes girar { to { rotate: 360deg; } }
+.selo { position: absolute; filter: drop-shadow(0 30px 40px rgba(14, 4, 22, .45)); }
+.selo--puro { right: 4%; top: 0; width: 300px; }
+.selo--colheita { left: 6%; bottom: 0; width: 200px; transform-origin: 50% 10%; }
+/* Os 3 pilares viram uma rota: uma linha pontilhada só, na altura dos ícones, com os discos rosa como
+   paradas (eco do "direto ··· do céu" do hero). O site.js desenha a linha da esquerda pra direita pela
+   variável --rota; sem JS ela já vem inteira. */
+.pilares { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; margin-top: 16vh; }
+.pilares::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 73px; height: 8px;
+  background: var(--pontos-palmeira); transform-origin: 0 50%; transform: scaleX(var(--rota, 1));
+}
+.pilar { position: relative; padding-top: 40px; }
+.pilar__icone {
+  position: relative; display: grid; place-items: center; width: 74px; height: 74px; margin-bottom: 26px; border-radius: 50%;
+  background: var(--rosa); color: var(--roxo); box-shadow: 0 0 0 12px var(--roxo);
+}
+.pilar__icone svg { width: 34px; height: 34px; }
+.pilar h3 { margin-bottom: 12px; font: 800 clamp(1.5rem, 2.2vw, 2.2rem)/.95 var(--fonte-titulo); letter-spacing: -.015em; }
+.pilar p { max-width: 34ch; color: rgba(255, 243, 236, .86); }
+
+/* ---------- Faixa corrida ---------- */
+.faixa { z-index: 3; width: 106vw; margin: -3vw 0 -3vw -3vw; padding: 24px 0; overflow: hidden; rotate: -2.2deg; background: var(--palmeira); color: var(--noite); }
+.faixa__trilho {
+  display: flex; align-items: center; gap: 42px; width: max-content; padding-right: 42px;
+  font: 800 clamp(1.6rem, 3vw, 3.2rem)/1 var(--fonte-titulo); letter-spacing: -.02em;
+}
+/* gotas de açaí no lugar de estrelas separando as palavras */
+.faixa__trilho svg { width: 30px; height: 30px; color: var(--acai); }
+
+/* ---------- Queridinhos (combos) ---------- */
+.queridinhos { background: var(--ceu-fundo); color: var(--nuvem); padding: 22vh var(--margem) 24vh; }
+.queridinhos__topo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 5vw; margin-bottom: 10vh; }
+.queridinhos__topo .lead { color: rgba(255, 243, 236, .85); }
+.combos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.combo {
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 32px;
+  background: linear-gradient(180deg, #2A0B45, var(--roxo)); box-shadow: 0 30px 60px rgba(8, 2, 14, .4), inset 0 0 0 1px rgba(181, 155, 255, .18);
+  transition: translate .7s var(--curva), box-shadow .6s var(--curva);
+}
+.combo:hover { translate: 0 -8px; box-shadow: 0 40px 70px rgba(8, 2, 14, .5), inset 0 0 0 1px rgba(255, 166, 207, .4); }
+/* a foto é o próprio copo desenhado (lib/copo), num pedaço de céu */
+.combo__foto {
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  background:
+    url(/midia/texturas/nuvens.webp) 50% calc(100% + 520px) / 900px auto repeat-x,
+    radial-gradient(70% 55% at 50% 100%, rgba(255, 166, 207, .45), rgba(255, 166, 207, 0) 70%),
+    linear-gradient(180deg, #1A0629, #3B0F5E);
+}
+.combo__copo { position: absolute; inset: 0; }
+.combo__copo canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--curva), scale 1s var(--curva); }
+.combo__copo--pronto canvas { opacity: 1; }
+.combo:hover .combo__copo canvas { scale: 1.05; }
+/* enquanto o copo não é desenhado: um brilho parado no lugar dele (nada de animação rodando fora da tela) */
+.combo__foto:has(.combo__copo:not(.combo__copo--pronto))::after {
+  content: ''; position: absolute; inset: 18% 30%; border-radius: 40% 40% 30% 30%;
+  background: radial-gradient(closest-side, rgba(255, 243, 236, .1), rgba(255, 243, 236, 0));
+}
+.combo__corpo { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 8px 24px 26px; }
+.combo__tamanho { font: 700 .7rem/1.3 var(--fonte-texto); letter-spacing: .16em; text-transform: uppercase; color: var(--lilas); }
+.combo h3 { font: 800 clamp(1.6rem, 2vw, 2rem)/.95 var(--fonte-titulo); letter-spacing: -.02em; color: var(--rosa); }
+.combo__corpo > p:not(.combo__tamanho) { font-size: .94rem; line-height: 1.5; color: rgba(255, 243, 236, .82); }
+.combo__itens { display: flex; flex-wrap: wrap; gap: 6px; }
+.combo__itens li {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px;
+  background: rgba(255, 243, 236, .1); font: 700 .74rem/1 var(--fonte-texto);
+}
+.combo__itens i { width: 10px; height: 10px; border-radius: 50%; }
+.combo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 14px; }
+.combo__acoes strong { margin-right: auto; font: 900 1.7rem/1 var(--fonte-titulo); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.combo .link-simples { flex-basis: 100%; min-height: 36px; padding: 0; text-align: left; color: var(--lilas); font-size: .86rem; }
+.botao--pequeno { min-height: 48px; gap: 12px; padding: 5px 5px 5px 20px; font-size: .74rem; }
+.botao--pequeno .botao__seta { width: 38px; height: 38px; }
+.botao--pequeno .botao__seta svg { width: 18px; height: 18px; }
+
+/* ---------- Contato ---------- */
+.contato { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); min-height: 100vh; background: var(--rosa); color: var(--roxo); overflow: hidden; }
+/* onde estamos: endereço, entrega, pagamento e horário (tudo do js/loja.js) */
+.onde { padding: 20vh var(--margem) 14vh; }
+.onde .titulo-l { max-width: 14ch; }
+.onde__lista { display: grid; gap: 24px; max-width: 560px; margin: 5vh 0; }
+.onde__lista > li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 16px; align-items: start; }
+.onde__lista > li > svg { width: 50px; height: 50px; padding: 12px; border-radius: 50%; background: var(--roxo); color: var(--rosa); }
+.onde__lista strong { display: block; margin-bottom: 4px; font: 800 1.25rem/1.15 var(--fonte-titulo); letter-spacing: -.01em; }
+.onde__lista a, .onde__lista span { font-size: .95rem; }
+.onde__lista a { font-weight: 700; text-underline-offset: 4px; }
+.onde__horario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; max-width: 360px; margin-top: 6px; }
+.onde__horario li { display: flex; justify-content: space-between; font-size: .92rem; }
+.onde__horario .hoje { font-weight: 800; color: var(--acai); }
+.onde__acoes { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+.campo { display: grid; gap: 9px; align-content: start; }
+.campo--largo { grid-column: 1 / -1; }
+.campo label, .opcoes legend { font: 700 .72rem/1 var(--fonte-texto); letter-spacing: .16em; text-transform: uppercase; color: var(--roxo); }
+.campo input, .campo select, .campo textarea {
+  width: 100%; min-height: 56px; padding: 15px 18px; border: 2px solid var(--roxo); border-radius: 18px;
+  background: rgba(255, 255, 255, .5); color: var(--noite); font-weight: 600; font-size: 1rem;
+  transition: background-color .4s var(--curva), box-shadow .4s var(--curva);
+}
+.campo textarea { resize: vertical; min-height: 120px; }
+.campo select {
+  appearance: none; cursor: pointer; padding-right: 48px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--roxo) 50%), linear-gradient(135deg, var(--roxo) 50%, transparent 50%);
+  background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+}
+.campo input::placeholder, .campo textarea::placeholder { color: rgba(18, 5, 28, .62); font-weight: 500; }
+.campo input:hover, .campo select:hover, .campo textarea:hover { background-color: rgba(255, 255, 255, .68); }
+.campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible {
+  outline: 3px solid var(--noite); outline-offset: 2px; background-color: #fff;
+}
+.campo input:user-invalid, .campo select:user-invalid { border-color: #B3261E; box-shadow: 0 0 0 3px rgba(179, 38, 30, .2); }
+.opcoes { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; border: 0; }
+.opcoes legend { float: left; width: 100%; margin-bottom: 12px; }
+.opcao { position: relative; }
+.opcao input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.opcao span {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 2px solid var(--roxo); border-radius: 999px;
+  font: 700 .88rem/1 var(--fonte-texto); cursor: pointer; transition: background-color .4s var(--curva), color .4s var(--curva);
+}
+.opcao span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; transition: background-color .3s; }
+.opcao input:checked + span { background: var(--roxo); color: var(--nuvem); }
+.opcao input:checked + span::before { background: var(--rosa); border-color: var(--rosa); }
+.opcao input:focus-visible + span { outline: 3px solid var(--noite); outline-offset: 3px; }
+.contato__lado {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 18vh 4vw 8vh; background: var(--palmeira-escura); color: var(--nuvem); overflow: hidden;
+}
+.contato__selo { position: absolute; left: 7%; top: 13vh; width: 190px; }
+.selo-giro__mascote { width: 92px; height: auto; }
+.contato__mascote { position: relative; width: min(86%, 470px); margin-bottom: -6vh; filter: drop-shadow(0 40px 40px rgba(2, 24, 18, .5)); }
+.cartao-contato {
+  position: relative; width: 100%; max-width: 470px; padding: 34px 34px 26px; border-radius: 30px;
+  background: var(--roxo); box-shadow: 0 30px 60px rgba(2, 24, 18, .4);
+}
+.cartao-contato .rotulo { margin-bottom: 18px; }
+.cartao-contato__nome { margin-bottom: 14px; font: 800 2rem/.95 var(--fonte-titulo); letter-spacing: -.03em; color: var(--rosa); }
+.cartao-contato__lista a, .cartao-contato__lista span {
+  display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; font-weight: 600; font-size: .95rem;
+}
+.cartao-contato__lista a:hover { color: var(--rosa); }
+.cartao-contato__lista svg { width: 20px; height: 20px; flex: none; color: var(--palmeira); }
+
+/* ---------- Sacola ---------- */
+.sacola {
+  position: fixed; inset: 0 0 0 auto; width: min(480px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto;
+  padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--nuvem); color: var(--roxo); box-shadow: -30px 0 80px rgba(18, 5, 28, .4);
+}
+.sacola::backdrop { background: rgba(18, 5, 28, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sacola[open] { animation: sacola-entra .55s var(--curva); }
+@keyframes sacola-entra { from { translate: 100% 0; } }
+.sacola__cabeca {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 24px 18px; background: var(--nuvem); box-shadow: 0 1px 0 rgba(58, 15, 92, .12);
+}
+.sacola__cabeca h2 { font: 800 2rem/1 var(--fonte-titulo); letter-spacing: -.02em; }
+.sacola__fechar { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--roxo); color: var(--nuvem); cursor: pointer; }
+.sacola__fechar svg { width: 20px; height: 20px; }
+.sacola__lista { padding: 4px 24px; }
+.sacola__item { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; gap: 8px 14px; padding: 16px 0; border-bottom: 1px solid rgba(58, 15, 92, .14); }
+.sacola__item strong { display: block; font: 800 1.15rem/1.1 var(--fonte-titulo); }
+.sacola__item > div:not(.sacola__qtd) span { display: block; margin-top: 3px; font-size: .86rem; line-height: 1.35; color: rgba(58, 15, 92, .78); }
+/* o copinho listrado: as camadas do pedido, na proporção de cada uma */
+.sacola__copinho {
+  width: 30px; height: 40px; margin-top: 2px; background-color: rgba(58, 15, 92, .1);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); border-radius: 0 0 6px 6px;
+}
+.sacola__qtd { display: flex; align-items: center; gap: 10px; }
+.sacola__qtd button { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--roxo); border-radius: 50%; background: none; color: var(--roxo); font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+.sacola__preco { grid-column: 2 / -1; font: 800 1.05rem/1 var(--fonte-titulo); }
+.sacola__vazia { padding: 28px 0; color: rgba(58, 15, 92, .75); }
+.sacola__form { display: grid; gap: 16px; padding: 18px 24px 34px; }
+.sacola .campo textarea { min-height: 80px; }
+.sacola__contas { display: grid; gap: 6px; margin: 4px 0 0; padding: 16px 0; border-block: 2px dotted rgba(58, 15, 92, .3); }
+.sacola__contas div { display: flex; justify-content: space-between; }
+.sacola__contas dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sacola__total { font: 900 1.4rem/1.2 var(--fonte-titulo); }
+.sacola__gratis { min-height: 1em; font-size: .86rem; font-weight: 700; color: var(--acai); }
+.sacola__enviar { justify-content: space-between; }
+.sacola__enviar:disabled { opacity: .45; cursor: not-allowed; }
+.sacola__nota { font-size: .82rem; text-align: center; color: rgba(58, 15, 92, .7); }
+
+/* aviso "na sacola", sobe de baixo */
+.aviso-sacola {
+  position: fixed; z-index: 150; left: 50%; bottom: 26px; translate: -50% 160%; display: flex; align-items: center; gap: 14px; visibility: hidden;
+  max-width: calc(100vw - 32px); padding: 8px 8px 8px 22px; border-radius: 999px; white-space: nowrap;
+  background: var(--noite); color: var(--nuvem); font: 700 .9rem/1.2 var(--fonte-texto); box-shadow: 0 20px 50px rgba(18, 5, 28, .45);
+  transition: translate .6s var(--curva), visibility 0s .6s;
+}
+.aviso-sacola--ver { translate: -50% 0; visibility: visible; transition: translate .6s var(--curva); }
+.aviso-sacola button { flex: none; min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--rosa); color: var(--roxo); font: 800 .8rem/1 var(--fonte-texto); cursor: pointer; }
+
+/* contador da sacola (cabeçalho e botão flutuante) */
+.contador {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px;
+  background: var(--roxo); color: var(--rosa); font: 800 .72rem/1 var(--fonte-texto); letter-spacing: 0;
+}
+.flutuante { position: relative; }
+.flutuante .contador { position: absolute; top: -2px; right: -2px; margin: 0; box-shadow: 0 0 0 3px var(--rosa); }
+
+/* ---------- Rodapé ---------- */
+.rodape { background: var(--noite); color: var(--nuvem); padding: 18vh var(--margem) 132px; overflow: hidden; }
+.rodape__grade { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 4vw; }
+.rodape__marca img { width: 230px; margin-bottom: 26px; }
+.rodape__marca p { color: rgba(255, 243, 236, .8); }
+.rodape__titulo { margin-bottom: 16px; font: 700 .72rem/1 var(--fonte-texto); letter-spacing: .22em; text-transform: uppercase; color: var(--lilas); }
+.rodape a { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 600; transition: color .3s; }
+.rodape a:hover { color: var(--rosa); }
+.rodape__social svg { width: 20px; height: 20px; }
+.rodape__contato p:not(.rodape__titulo) { padding-top: 8px; color: rgba(255, 243, 236, .8); }
+.rodape__gigante { margin: 14vh 0 5vh; }
+.rodape__gigante img { width: 100%; opacity: .95; }
+.rodape__base {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 26px;
+  background: var(--pontos-palmeira); background-position: 0 0; font-size: .85rem; color: rgba(255, 243, 236, .78);
+}
+/* .rodape a é flex com gap de 10px: aqui o espaço tem que ser de palavra, não de ícone */
+.rodape .rodape__credito { gap: .32em; font-weight: 500; }
+.rodape__credito strong { font-weight: 700; color: var(--nuvem); transition: color .3s; }
+.rodape__credito:hover strong { color: inherit; }
+
+/* =========================================================================
+   Tolerância a uma coluna (prévia é desktop, mas o layout não pode quebrar)
+   ========================================================================= */
+/* Até 1180 px as seções não cabem junto com o horário: o horário sai da barra (fica no menu) */
+@media (max-width: 1180px) {
+  .cabecalho__barra .situacao { display: none; }
+  .cabecalho__nav a { padding: 0 12px; }
+}
+/* Abaixo de 1000 px as seções vão pro menu de tela cheia */
+@media (max-width: 1000px) {
+  .cabecalho__nav { display: none; }
+  .cabecalho__menu { display: inline-flex; }
+}
+@media (max-width: 600px) {
+  .cabecalho { top: 10px; padding-inline: 10px; }
+  .cabecalho__barra { height: 58px; padding: 0 6px 0 18px; gap: 6px; }
+  .cabecalho__logo img { height: 25px; }
+  .cabecalho__sacola { min-height: 46px; padding: 0 14px; }
+  .cabecalho__sacola span { display: none; }
+  .cabecalho__menu { min-height: 46px; }
+}
+@media (max-width: 900px) {
+  :root { --cab: 84px; }
+  .hero__legenda { font-size: .66rem; letter-spacing: .18em; }
+  .flutuantes { bottom: 14px; gap: 10px; }
+  .flutuante { width: 62px; height: 62px; font-size: .52rem; letter-spacing: .04em; }
+  .flutuante svg { width: 20px; height: 20px; }
+  /* a dica "Role" e os flutuantes ficavam por cima do botão do hero */
+  .hero__rolar { display: none; }
+  .hero__rodape { padding-bottom: 84px; }
+  .hero__grande { font-size: 17.5vw; }
+  .hero__rota { font-size: 5.4vw; }
+  .tela__lado { max-width: 100%; }
+  .tela3__texto { display: none; }
+  .icones-circulo { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .icone-circulo__disco { width: 60px; height: 60px; }
+  .qualidade__topo, .contato, .rodape__grade { grid-template-columns: minmax(0, 1fr); }
+  .pilares { grid-template-columns: minmax(0, 1fr); }
+  /* em coluna a rota não tem pra onde correr: cada pilar volta a ter a sua linha em cima */
+  .pilares::before { display: none; }
+  .pilar { background: var(--pontos-palmeira); background-position: 0 0; }
+  .titulo-textura { white-space: normal; }
+  /* celular: o estúdio vira uma tela inteira: tamanhos, o copo, o medidor, as abas, uma fileira de
+     ingredientes que rola pro lado e a conta */
+  .monte { padding-top: 16vh; }
+  .monte__cabeca, .queridinhos__topo { grid-template-columns: minmax(0, 1fr); }
+  .estudio {
+    display: flex; flex-direction: column; height: calc(100svh - 20px); min-height: 640px; max-height: 900px;
+    margin-inline: calc(var(--margem) * -.5); border-radius: 28px;
+  }
+  .estudio__copo { flex: 1; padding: 12px 12px 6px; gap: 6px; }
+  .tamanhos { justify-self: stretch; }
+  .tamanho { flex: 1; grid-template-columns: auto; justify-items: center; min-height: 44px; padding: 3px 4px; text-align: center; }
+  .tamanho svg { display: none; }
+  .tamanho__nome { font-size: .78rem; }
+  .tamanho small { font-size: .6rem; }
+  .copo__lugar { left: 2%; width: 56%; top: 76px; }
+  .copo__nuvinha { left: calc(30% - 48px); width: 96px; }
+  .copo__vazio { left: calc(30% + 52px); top: 4px; max-width: calc(70% - 60px); padding: 9px 12px 10px; font-size: .72rem; }
+  .copo__vazio b { font-size: .92rem; }
+  .camada { height: 27px; max-width: 40vw; gap: 6px; padding-left: 9px; font-size: .7rem; }
+  .camada__cor { width: 10px; height: 10px; }
+  .camada__tirar { width: 21px; height: 21px; }
+  .camadas--muitas .camada { height: 22px; font-size: .62rem; }
+  .copo__barra { padding: 0; gap: 6px; }
+  .medidor { font-size: .7rem; gap: 8px; }
+  .medidor__trilho { width: 44px; }
+  .acao { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+  .acao span { display: none; }
+  .estudio__painel { flex: none; gap: 8px; padding: 4px 0 8px; }
+  .painel__titulo, .painel__dica, .ideias { display: none; }
+  .abas { margin: 0 10px; }
+  .abas button { min-height: 36px; padding: 0 10px; font-size: .74rem; }
+  .ingredientes {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 98px; gap: 8px;
+    overflow-x: auto; overflow-y: hidden; padding: 2px 12px 4px; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .ingredientes::-webkit-scrollbar { display: none; }
+  .ingrediente { scroll-snap-align: start; padding: 6px 4px 8px; border-radius: 20px; background: rgba(18, 5, 28, .55); }
+  .ingrediente__foto { width: 58px; height: 58px; margin: -2px 0 0; }
+  .ingrediente__cor { width: 34px; height: 34px; margin: 10px 0 12px; }
+  .ingrediente__nome { font-size: .74rem; }
+  .ingrediente small { font-size: .58rem; }
+  .ingrediente__vezes { top: 4px; right: 4px; min-width: 20px; height: 20px; font-size: .64rem; }
+  .estudio__conta { flex-wrap: wrap; gap: 8px 12px; margin: 0 10px 10px; padding: 10px 10px 10px 18px; border-radius: 24px; }
+  .conta__texto { flex-basis: calc(100% - 130px); }
+  .conta__texto span { font-size: 1rem; }
+  .conta__texto small { font-size: .7rem; }
+  .estudio__conta .botao { flex: 1; justify-content: space-between; min-height: 50px; font-size: .74rem; white-space: nowrap; }
+  .aviso-sacola { bottom: 96px; }
+}
+/* Tela em pé (celular): na tela 2 o pote sobe (pote.js, RETRATO) e o texto desce pra metade de baixo;
+   na 4 é o contrário, o pote derrama embaixo e o texto fica em cima */
+@media (max-aspect-ratio: 4 / 5) {
+  .tela--2 .tela__lado { justify-content: flex-end; padding-bottom: 96px; }
+  .tela--4 .tela__lado { justify-content: flex-start; padding-top: 2vh; }
+}
+@media (max-width: 600px) {
+  /* Tela 3 no celular: ícone ao lado do texto (bem mais baixo que empilhado) e a fila termina acima dos
+     botões flutuantes, que cobriam o "Rio e estrada". A altura total não cresce: o pote continua com a
+     faixa livre entre o título e os ícones que o RETRATO do pote.js procura. */
+  .icones-circulo { gap: 10px; padding-bottom: 80px; }
+  .icone-circulo { flex-direction: row; align-items: center; width: auto; gap: 14px; text-align: left; }
+  .icone-circulo__disco { width: 52px; height: 52px; }
+  .icone-circulo__disco svg { width: 26px; height: 26px; }
+  .onde__horario { grid-template-columns: minmax(0, 1fr); }
+  /* selos menores e afastados: na largura do celular o da colheita sentava em cima do 100% */
+  .qualidade__selos { height: 420px; margin-top: 4vh; }
+  .selo--puro { width: 230px; }
+  .selo--colheita { width: 150px; left: 2%; }
+}
+
+/* Movimento reduzido: tudo parado e legível */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Modo vídeo (?video, ver site.js): sem cursor e sem os botões flutuantes na gravação;
+   com &limpo o cabeçalho sai também */
+.modo-video, .modo-video * { cursor: none !important; }
+.modo-video .flutuantes { display: none; }
+.modo-video--limpo .cabecalho { display: none; }
+/* aviso do modo vídeo: some quando a tomada começa */
+.video-aviso {
+  position: fixed; z-index: 300; left: 50%; bottom: 28px; translate: -50% 0; padding: 12px 20px; border-radius: 999px;
+  background: rgba(18, 5, 28, .82); color: var(--nuvem); font: 700 .8rem/1 var(--fonte-texto); letter-spacing: .06em; white-space: nowrap;
+}

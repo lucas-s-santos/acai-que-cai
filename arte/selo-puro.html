@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Selo 100% polpa · 600×600</title>
+<link rel="stylesheet" href="base.css">
+<!-- Selo redondo que gira devagar na seção de qualidade (data-gira="40") -->
+<style>
+  body { width: 600px; height: 600px; position: relative; }
+  svg { position: absolute; inset: 0; }
+  .anel { font: 800 34px 'Figtree', sans-serif; letter-spacing: .14em; fill: var(--roxo); }
+  .centro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; color: var(--rosa); }
+  .centro b { display: block; font-size: 128px; font-weight: 900; line-height: .85; letter-spacing: -.05em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+  .centro span { display: block; margin-top: 6px; font-size: 46px; font-weight: 600; font-style: italic; color: var(--nuvem); }
+</style>
+<body>
+  <svg viewBox="0 0 600 600" aria-hidden="true">
+    <defs><path id="volta" d="M300 300m-236 0a236 236 0 1 1 472 0a236 236 0 1 1 -472 0"/></defs>
+    <path id="contorno" fill="#FFA6CF"/>
+    <circle cx="300" cy="300" r="196" fill="#3A0F5C"/>
+    <circle cx="300" cy="300" r="180" fill="none" stroke="#FFA6CF" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <text class="anel"><textPath href="#volta" textLength="1460" lengthAdjust="spacing">100% POLPA DE AÇAÍ ✦ SEM XAROPE ✦ SEM CONSERVANTE ✦</textPath></text>
+  </svg>
+  <div class="centro fr"><b>100%</b><span>polpa</span></div>
+  <script>
+    // borda recortada em ondinhas, como selo de verdade: 36 bicos em volta do círculo
+    let d = '';
+    for (let i = 0; i <= 360; i++) {
+      const a = (i / 360) * Math.PI * 2, r = 290 - 8 * (0.5 + 0.5 * Math.cos(a * 36));
+      d += (i ? 'L' : 'M') + (300 + r * Math.cos(a)).toFixed(1) + ' ' + (300 + r * Math.sin(a)).toFixed(1);
+    }
+    document.getElementById('contorno').setAttribute('d', d + 'Z');
+  </script>
+</body>

@@ -1,0 +1,35 @@
+{
+  "name": "ceu-roxo-next",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "blender": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ferramentas/blender.mjs",
+    "arte": "node ferramentas/renderizar-arte.mjs",
+    "prints": "node ferramentas/prints.mjs",
+    "video": "node ferramentas/gravar-video.mjs",
+    "medir": "node ferramentas/medir.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.13",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.170.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "^5"
+  },
+  "description": "Céu Roxo · açaí que cai do céu. Site de açaiteria com montador de açaí em camadas (Next.js). Marca fictícia de portfólio."
+}

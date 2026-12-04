@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nuvinha + pote · 1100×1320</title>
+<link rel="stylesheet" href="base.css">
+<!-- Mascote chovendo açaí em cima do pote (render do 3D). Provisória até a versão 3D do Google Flow
+     (prompt 13): fundo transparente, a Nuvinha "senta" acima do cartão de contato -->
+<style>
+  body { width: 1100px; height: 1320px; position: relative; }
+  .nuvinha { position: absolute; left: 50%; top: 10px; width: 720px; translate: -50% 0; }
+  .pote { position: absolute; left: 50%; bottom: 10px; width: 640px; translate: -50% 0; }
+  svg { position: absolute; inset: 0; }
+</style>
+<body>
+  <img class="pote" src="../midia/pote-fechado.png" alt="">
+  <svg viewBox="0 0 1100 1320" id="chuva" aria-hidden="true"></svg>
+  <img class="nuvinha" src="../midia/marca/nuvinha.svg" alt="">
+  <script type="module">
+    import { defs, gota } from './desenho.js';
+    document.getElementById('chuva').innerHTML = `<defs>${defs}</defs>
+      ${gota(470, 718, 17)}${gota(600, 752, 21)}${gota(540, 690, 13)}`;
+  </script>
+</body>
