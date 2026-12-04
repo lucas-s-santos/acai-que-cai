@@ -116,6 +116,8 @@ O que pesava: as nuvens do hero eram SVG com desfoque (o navegador refazia o des
 rolagem; agora são WEBP prontos), o pote 3D redesenhava a 60 fps mesmo parado (agora só quando algo mexe),
 o copo 3D do montador e o GLB de 1 MB (agora canvas 2D), e animações infinitas fora da tela (agora pausam).
 
-## Ainda é de mentira
+## Vitrine do portfólio
 
-- O WhatsApp `5591900000000`, o endereço e o Instagram (`src/lib/loja.ts`).
+O site no ar é divulgação: o WhatsApp é o do Lucas (35 98886-2172) e o Instagram da marca leva pro perfil
+dele (@dev.lucassilva.ss). O endereço e a cidade continuam de mentira. Pra uma loja de verdade, troque
+`whatsapp`, `instagram`, `endereco` e `mapa` em `src/lib/loja.ts` e apague o `instagramLink`.

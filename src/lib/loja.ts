@@ -79,7 +79,10 @@ export interface Loja {
   nome: string;
   cidade: string;
   whatsapp: string;
+  /** o @ que aparece no site */
   instagram: string;
+  /** pra onde o link do Instagram leva (sem isso, o perfil do @ acima) */
+  instagramLink?: string;
   endereco: string;
   mapa: string;
   horario: Record<0 | 1 | 2 | 3 | 4 | 5 | 6, Turno>;
@@ -99,8 +102,11 @@ export interface Estado {
 export const LOJA: Loja = {
   nome: 'Céu Roxo',
   cidade: 'Belém',
-  whatsapp: '5591900000000',            // só números, com 55 + DDD. Fictício: troque pelo da loja
+  // Vitrine do portfólio: o pedido e o "fale com a gente" caem no WhatsApp do Lucas, e o Instagram da
+  // marca (fictícia) leva pro perfil dele. Numa loja de verdade: o WhatsApp dela e tira o instagramLink.
+  whatsapp: '5535988862172',            // só números, com 55 + DDD
   instagram: 'ceuroxo.acai',
+  instagramLink: 'https://www.instagram.com/dev.lucassilva.ss/',
   endereco: 'Rua das Palmeiras, 120 · Umarizal, Belém',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Umarizal%2C%20Bel%C3%A9m',
 
@@ -312,7 +318,7 @@ export function situacao(agora = new Date()) {
 // Links e imagens
 // ---------------------------------------------------------------------------------------------
 export const linkWhats = (texto = `Olá, ${LOJA.nome}!`) => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(texto)}`;
-export const linkInstagram = () => `https://www.instagram.com/${LOJA.instagram}/`;
+export const linkInstagram = () => LOJA.instagramLink ?? `https://www.instagram.com/${LOJA.instagram}/`;
 export const textoEntrega = () =>
   `Entrega em ${LOJA.entrega.tempo} · taxa ${brl(LOJA.entrega.taxa)}${LOJA.entrega.gratisAcima ? `, grátis acima de ${brl(LOJA.entrega.gratisAcima)}` : ''}`;
 
