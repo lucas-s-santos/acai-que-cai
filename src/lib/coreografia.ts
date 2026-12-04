@@ -544,6 +544,7 @@ export function iniciarCoreografia(): () => void {
      Modo vídeo (?video): a página rola sozinha, num ritmo de câmera, pra gravar Reels e o vídeo do
      portfólio. O hero anda e PARA um pouco em cada tela (o pote termina a pose dele); depois:
        ?video=reels      desce pro montador e monta um açaí na frente da câmera (o Reel de venda)
+       ?video=vitrine    igual ao reels, mais ligeiro (~33 s): a tela do site dentro do Reel do portfólio
        ?video=hero       só o hero (Reel curto)
        ?video            a página inteira, em velocidade constante (&vel=650 px/s)
        &limpo            sem o cabeçalho também
@@ -585,9 +586,12 @@ export function iniciarCoreografia(): () => void {
       aviso.remove();
       l.scrollTo(0, { immediate: true, force: true });
       entrada?.();
-      await espera(3400);                                  // entrada do título inteira
+      const ligeiro = modo === 'vitrine';
+      await espera(ligeiro ? 2600 : 3400);                 // entrada do título inteira
       // [até onde, em quantos s, pausa em s]: tela 2 · tela 3 · tampa e nuvens · derrame
-      const paradas = [[0.33, 4.2, 1.2], [0.58, 3.6, 0.9], [0.79, 3.4, 0.5], [1, 3.0, 1.8]];
+      const paradas = ligeiro
+        ? [[0.33, 2.6, 0.5], [0.58, 2.3, 0.4], [0.79, 2.2, 0.3], [1, 2.0, 0.9]]
+        : [[0.33, 4.2, 1.2], [0.58, 3.6, 0.9], [0.79, 3.4, 0.5], [1, 3.0, 1.8]];
       for (const [q, duracao, pausa] of paradas) {
         await rolarAte(noHero(q), duracao);
         await espera(pausa * 1000);
@@ -595,8 +599,8 @@ export function iniciarCoreografia(): () => void {
       if (modo === 'hero') {
         // só o hero: termina com o pote saindo e as gotas escorrendo na borda do montador
         await rolarAte(noHero(1) + window.innerHeight * 0.85, 2.6);
-      } else if (modo === 'reels') {
-        await demonstrarMontador();
+      } else if (modo === 'reels' || ligeiro) {
+        await demonstrarMontador(ligeiro);
       } else {
         const fim = document.documentElement.scrollHeight - window.innerHeight;
         await rolarAte(fim, (fim - noHero(1)) / vel);
@@ -608,25 +612,27 @@ export function iniciarCoreografia(): () => void {
 
     // O açaí do pote cai no copo: desce pro montador e monta um açaí em camadas na frente da câmera
     // (açaí, leite condensado, açaí, Ninho, açaí e morango por cima), põe na sacola e mostra os combos.
-    async function demonstrarMontador() {
+    async function demonstrarMontador(ligeiro = false) {
       const estudio = document.querySelector('.estudio');
       if (!estudio) return;
       const topo = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
-      await rolarAte(topo(estudio) - 12, 2.6);
-      await espera(900);
+      // no desktop o estúdio cabe inteiro na tela: centraliza; no celular encosta no topo
+      const folga = Math.max(12, (window.innerHeight - estudio.getBoundingClientRect().height) / 2);
+      await rolarAte(topo(estudio) - folga, ligeiro ? 1.8 : 2.6);
+      await espera(ligeiro ? 600 : 900);
       // [aba, ingrediente]: troca de aba quando precisa e toca no ingrediente (a Nuvinha derrama a camada)
       const passos = [['acai', 'puro'], ['caldas', 'leite-condensado'], ['acai', 'puro'], ['cremes', 'leite-em-po'], ['acai', 'puro'], ['frutas', 'morango']];
       for (const [aba, id] of passos) {
         const botaoAba = document.querySelector<HTMLElement>(`[data-aba="${aba}"]`);
-        if (botaoAba && botaoAba.getAttribute('aria-selected') !== 'true') { botaoAba.click(); await espera(550); }
+        if (botaoAba && botaoAba.getAttribute('aria-selected') !== 'true') { botaoAba.click(); await espera(ligeiro ? 450 : 550); }
         document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.click();
-        await espera(1650);
+        await espera(ligeiro ? 1400 : 1650);
       }
-      await espera(1400);
+      await espera(ligeiro ? 900 : 1400);
       document.querySelector<HTMLElement>('[data-montador-adicionar]')?.click();
-      await espera(1800);
+      await espera(ligeiro ? 1300 : 1800);
       const combos = document.querySelector('#queridinhos');
-      if (combos) { await rolarAte(topo(combos) + window.innerHeight * 0.2, 2.4); await espera(2400); }
+      if (combos) { await rolarAte(topo(combos) + window.innerHeight * (ligeiro ? 0.32 : 0.2), ligeiro ? 1.8 : 2.4); await espera(ligeiro ? 1800 : 2400); }
     }
 
     ouvir(window, 'keydown', ((e: KeyboardEvent) => {

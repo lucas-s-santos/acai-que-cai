@@ -88,7 +88,8 @@ O resto:
 |---|---|
 | `npm run blender` | Abre o Blender sem janela, modela cada ingrediente e renderiza no Cycles a foto de cada botão (`public/midia/ingredientes`) e as peças das camadas (`public/midia/camadas`: 8 fotos por peça, de frente e de cima). Aceita etapa (`ingredientes`, `camadas`), ids (`banana mel`) e `--rapido`. Confere em `blender/folha.png` e `blender/folha-pecas.png`. |
 | `npm run medir` | Peso do site no celular (CPU 4× mais lenta): bytes, bloqueio da thread, fps da rolagem e CPU parado. `-- desktop` pro computador. |
-| `npm run video` | Reel 1080×1920 a 30 fps: o hero e depois um açaí sendo montado. Sai em `videos/`. Use `-- hero`, `-- inteiro` ou `-- desktop`. |
+| `npm run video` | Reel 1080×1920 a 30 fps: o hero e depois um açaí sendo montado. Sai em `videos/`. Use `-- hero`, `-- inteiro`, `-- desktop` ou `-- vitrine` (1440×900, ligeiro: a tela que entra no `npm run reel`). |
+| `npm run reel` | O Reel do portfólio no formato de sempre (1080×1920): selfie com o comentário do cliente, o site numa janela de navegador no céu da marca (nome, progresso com a Nuvinha andando, logo, pilha de tecnologias) e o "E aí, gostaram?". Antes: `npm run video -- vitrine`. Com a selfie: `npm run reel -- selfie=C:/caminho/clip.mov` (usa 7 s; `clip.mov:5.5` escolhe). Layout em `arte/reel.html`. Sai em `videos/ceu-roxo-reel.mp4`, sem música (põe no Instagram). |
 | `npm run prints` | Prints de todas as cenas, no desktop e no celular, em `prints/`. |
 | `npm run arte` | Gera logo, ícone, rótulo, tampa e fundo do pote 3D, selos e renders do pote. |
 

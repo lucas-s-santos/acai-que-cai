@@ -7,6 +7,8 @@
 //   npm run video -- hero               só o hero (~25 s)
 //   npm run video -- inteiro            a página inteira
 //   npm run video -- desktop            1920×1080 (portfólio); combina com hero/inteiro
+//   npm run video -- vitrine            1440×900, ligeiro (~33 s): a tela que entra na janela do Reel
+//                                       do portfólio (npm run reel monta o resto)
 //
 // Sai em videos/. Precisa do ffmpeg no PATH (ou FFMPEG_PATH) e do npm run build (ou SITE_URL apontando pro npm run dev).
 import { mkdir, rm } from 'node:fs/promises';
@@ -16,14 +18,17 @@ import puppeteer from 'puppeteer-core';
 import { RAIZ, CHROME, abrirSite, ARGS_CHROME } from './servidor.mjs';
 
 const args = process.argv.slice(2);
-const desktop = args.includes('desktop');
-const modo = args.includes('inteiro') ? 'inteiro' : args.includes('hero') ? 'hero' : 'reels';
+const vitrine = args.includes('vitrine');
+const desktop = args.includes('desktop') || vitrine;
+const modo = vitrine ? 'vitrine' : args.includes('inteiro') ? 'inteiro' : args.includes('hero') ? 'hero' : 'reels';
 const FPS = 30;
 const PASSO = 1000 / 60;                 // ms virtuais por passo (o pote acha que roda a 60 fps)
-// celular: 432×768 CSS × 2.5 = 1080×1920 · desktop: 1920×1080 × 1
-const TELA = desktop
-  ? { width: 1920, height: 1080, deviceScaleFactor: 1 }
-  : { width: 432, height: 768, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true };
+// celular: 432×768 CSS × 2.5 = 1080×1920 · desktop: 1920×1080 × 1 · vitrine: 1440×900 (16:10, a janela do Reel)
+const TELA = vitrine
+  ? { width: 1440, height: 900, deviceScaleFactor: 1 }
+  : desktop
+    ? { width: 1920, height: 1080, deviceScaleFactor: 1 }
+    : { width: 432, height: 768, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true };
 const nome = `ceu-roxo-${desktop ? 'desktop' : 'celular'}-${modo}`;
 const pastaQuadros = path.join(RAIZ, 'videos', `.quadros-${nome}`);
 const saida = path.join(RAIZ, 'videos', `${nome}.mp4`);
@@ -97,8 +102,6 @@ try {
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 90000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => window.__videoPronto === true, { timeout: 60000 });
-  // o copo do montador (e as fotos dos combos) também: no Reel ele aparece logo depois do hero
-  await page.waitForFunction(() => document.querySelector('[data-montador]')?.matches('.montador--3d, .montador--sem-3d'), { timeout: 60000 }).catch(() => {});
   await new Promise((pronto) => setTimeout(pronto, 600));   // primeiros quadros do pote em tempo real
   await page.evaluate(() => { window.__virtualizar(); window.__gravar(); });
 

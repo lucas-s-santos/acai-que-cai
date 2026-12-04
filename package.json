@@ -11,7 +11,8 @@
     "arte": "node ferramentas/renderizar-arte.mjs",
     "prints": "node ferramentas/prints.mjs",
     "video": "node ferramentas/gravar-video.mjs",
-    "medir": "node ferramentas/medir.mjs"
+    "medir": "node ferramentas/medir.mjs",
+    "reel": "node ferramentas/montar-reel.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5",
