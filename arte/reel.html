@@ -11,6 +11,7 @@
     ?parte=icone       a Nuvinha que anda no trilho
     ?parte=comentario  o comentário do cliente que aparece em cima do vídeo de selfie
     ?parte=fim         "E aí, gostaram?" (animado: o script tira um quadro por vez)
+    ?parte=cortina&q=0.5  o açaí escorrendo de cima pra baixo (q = 0 → 1), da selfie pro site
   &url=acai-que-cai.vercel.app   o endereço na barra da janela
 -->
 <style>
@@ -70,6 +71,10 @@
   .comentario strong { display: block; font: 700 30px/1.25 'Figtree', sans-serif; }
   .comentario p { margin: 4px 0 0; font: 500 30px/1.32 'Figtree', sans-serif; color: #1a1a1a; }
   .comentario small { display: block; margin-top: 12px; font: 700 23px/1 'Figtree', sans-serif; color: #8e8e8e; }
+
+  /* ---------- cortina de açaí ---------- */
+  .cortina { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .cortina svg { position: absolute; left: 0; width: 1080px; height: 2400px; }
 
   /* ---------- fim ---------- */
   .fim { position: relative; width: 1080px; height: 1920px; background: #0A0710; display: grid; place-content: center; justify-items: center; text-align: center; }
@@ -137,6 +142,14 @@
     </div>
   </div>
 
+  <!-- a mesma borda escorrida da seção "Monte o seu" (o açaí do pote caindo), esticada pra tela em pé -->
+  <div class="cortina" data-parte="cortina" hidden>
+    <svg viewBox="0 -1900 1440 2020" preserveAspectRatio="none" data-cortina>
+      <path fill="#3E1147" d="M0 -1900H1440V20Q1430 23 1420 20Q1413 20 1413 27V37A9 9 0 0 1 1395 37V27Q1395 20 1388 20Q1355 17 1322 20Q1315 20 1315 27V71A15 15 0 0 1 1285 71V27Q1285 20 1278 20Q1208 23 1138 20Q1131 20 1131 27V49A11 11 0 0 1 1109 49V27Q1109 20 1102 20Q1053 17 1004 20Q997 20 997 27V95A17 17 0 0 1 963 95V27Q963 20 956 20Q903 23 850 20Q843 20 843 27V55A11 11 0 0 1 821 55V27Q821 20 814 20Q753.5 17 693 20Q686 20 686 27V68A14 14 0 0 1 658 68V27Q658 20 651 20Q593 23 535 20Q528 20 528 27V34A8 8 0 0 1 512 34V27Q512 20 505 20Q423.5 17 342 20Q335 20 335 27V59A13 13 0 0 1 309 59V27Q309 20 302 20Q229.5 23 157 20Q150 20 150 27V44A10 10 0 0 1 130 44V27Q130 20 123 20Q61.5 17 0 20Z"/>
+      <g fill="rgba(255, 243, 236, .3)"><ellipse cx="1293.7" cy="70.3" rx="3" ry="6.8"/><ellipse cx="1115.4" cy="48.5" rx="2.2" ry="5"/><ellipse cx="972.9" cy="94.2" rx="3.4" ry="7.7"/><ellipse cx="827.4" cy="54.5" rx="2.2" ry="5"/><ellipse cx="666.1" cy="67.3" rx="2.8" ry="6.3"/><ellipse cx="316.5" cy="58.4" rx="2.6" ry="5.9"/></g>
+    </svg>
+  </div>
+
   <div class="fim archivo" data-parte="fim" hidden>
     <div class="fim__pergunta"><span class="entra">E aí,</span><span class="entra" style="animation-delay:.18s">gostaram?</span></div>
     <div class="fim__linha"></div>
@@ -151,6 +164,12 @@
     document.querySelector(`[data-parte="${parte}"]`).hidden = false;
     if (q.get('url')) document.querySelector('[data-url]').textContent = q.get('url');
     if (q.get('texto')) document.querySelector('[data-texto]').textContent = q.get('texto');
+    if (parte === 'cortina') {
+      // a borda das gotas desce do alto até passar do pé da tela, acelerando como líquido caindo
+      const p = Math.min(1, Math.max(0, +q.get('q') || 0));
+      const borda = -260 + (1920 + 260 + 260) * Math.pow(p, 1.5);
+      document.querySelector('[data-cortina]').style.top = `${borda - 2400}px`;   // as pontas das gotas na linha da borda
+    }
     if (parte !== 'frente' && parte !== 'fim') document.body.style.height = 'auto';
     document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))).then(() => { window.__pronto = true; });
   </script>

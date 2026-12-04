@@ -10,7 +10,8 @@
 //   npm run reel -- url=meudominio.com.br         o endereço que aparece na barra da janela
 //
 // A selfie entra sem o som do quarto (o Reel leva música, escolhida no Instagram). Da selfie pro site,
-// o açaí escorre de cima pra baixo cobrindo a tela; do site pro fim, um fade.
+// o açaí escorre de cima pra baixo cobrindo a tela (a mesma borda de gotas do site) e o roxo se abre no
+// site; do site pro fim, um fade pro preto.
 //
 // Precisa da gravação do site antes: npm run video -- vitrine (videos/ceu-roxo-desktop-vitrine.mp4).
 // O layout das peças mora em arte/reel.html. Sai em videos/ceu-roxo-reel.mp4 (sem música: põe no Instagram)
@@ -59,10 +60,11 @@ if (args.selfie) {
     : [[0, Math.min(total, m[2] ? parseFloat(m[2]) : 7)]];
   if (cortes.some(([a, b]) => !(b > a))) { console.error('Corte inválido em', args.cortes); process.exit(1); }
 }
-const ESCORRE_S = 0.8, FADE_S = 0.5;
+const ESCORRE_S = 0.5, ABRE_S = 0.45, FADE_S = 0.45;
 
 await rm(TMP, { recursive: true, force: true });
 await mkdir(path.join(TMP, 'fim'), { recursive: true });
+await mkdir(path.join(TMP, 'cortina'), { recursive: true });
 
 // ---------- 1. as peças (Chrome) ----------
 console.log('Desenhando as peças…');
@@ -92,6 +94,15 @@ try {
   await page.setContent(`<body style="margin:0;background:#000"><div style="width:${CONTEUDO.w}px;height:${CONTEUDO.h}px;background:#fff;border-radius:0 0 ${CONTEUDO.raio}px ${CONTEUDO.raio}px"></div></body>`);
   await page.screenshot({ path: path.join(TMP, 'mascara.png') });
   await page.close();
+  // a cortina de açaí, quadro a quadro (q de 0 a 1)
+  const nCortina = Math.round(ESCORRE_S * FPS);
+  for (let i = 0; i < nCortina; i++) {
+    page = await navegador.newPage();
+    await page.setViewport({ width: 1080, height: 1920 });
+    await page.goto(`${servidor.base}/arte/reel.html?parte=cortina&q=${(i + 1) / nCortina}`, { waitUntil: 'load' });
+    await page.screenshot({ path: path.join(TMP, 'cortina', `${String(i).padStart(2, '0')}.png`), omitBackground: true });
+    await page.close();
+  }
   // o fim, quadro a quadro (as animações de CSS pausadas e empurradas na mão)
   page = await abrir('fim');
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
@@ -125,7 +136,10 @@ await ffmpeg([
     // o trilho enche junto com o vídeo: a barra cheia desliza pra dentro de uma faixa transparente do tamanho do trilho
     `[5:v][4:v]overlay=x='-${TRILHO.w}+${TRILHO.w}*min(t/${D},1)':y=0[cheio]`,
     `[a][cheio]overlay=${TRILHO.x}:${TRILHO.y - 2}[b]`,
-    `[b][3:v]overlay=x='${TRILHO.x}+${TRILHO.w}*min(t/${D},1)-overlay_w/2':y=${TRILHO.y}-overlay_h/2,format=yuv420p[v]`,
+    `[b][3:v]overlay=x='${TRILHO.x}+${TRILHO.w}*min(t/${D},1)-overlay_w/2':y=${TRILHO.y}-overlay_h/2[c]`,
+    // começa coberto do roxo do açaí (o fim da cortina da selfie), que se abre; termina num fade pro preto
+    `color=c=0x3E1147:s=1080x1920:r=${FPS}:d=${ABRE_S},format=rgba,fade=t=out:st=0:d=${ABRE_S}:alpha=1[roxo]`,
+    `[c][roxo]overlay=eof_action=pass,fade=t=out:st=${(D - FADE_S).toFixed(3)}:d=${FADE_S},format=yuv420p[v]`,
   ].join(';'),
   '-map', '[v]', '-map', '6:a', '-t', String(D), '-r', String(FPS),
   '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-c:a', 'aac', '-b:a', '128k', path.join(TMP, 'meio.mp4'),
@@ -141,10 +155,14 @@ await ffmpeg([
 ]);
 
 // ---------- 4. a selfie com o comentário ----------
+// Em passos separados: num filtro só (dividir o vídeo pra pôr a cortina no fim) o ffmpeg travava.
 const partes = [];
 if (selfie) {
   const dur = cortes.reduce((t, [a, b]) => t + b - a, 0);
+  const corte = (dur - ESCORRE_S).toFixed(3);
   console.log(`Selfie (${cortes.length} ${cortes.length === 1 ? 'trecho' : 'trechos'}, ${dur.toFixed(1)} s)…`);
+  const codificar = ['-r', String(FPS), '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k'];
+  // os trechos colados, na tela em pé, com o comentário entrando como notificação
   const trechos = cortes.map(([a, b], k) => `[0:v]trim=start=${a}:end=${b},setpts=PTS-STARTPTS[t${k}]`);
   await ffmpeg([
     '-i', selfie,
@@ -154,43 +172,28 @@ if (selfie) {
       ...trechos,
       `${cortes.map((_, k) => `[t${k}]`).join('')}concat=n=${cortes.length}:v=1:a=0[corrido]`,
       `[corrido]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=${FPS}[v0]`,
-      // o comentário entra com um fade rapidinho, como notificação, e fica até o açaí escorrer
       '[1:v]format=rgba,fade=in:st=0.35:d=0.3:alpha=1[c]',
       '[v0][c]overlay=0:0:shortest=1,format=yuv420p[v]',
     ].join(';'),
-    '-map', '[v]', '-map', '2:a', '-t', String(dur), '-r', String(FPS),
-    '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-c:a', 'aac', '-b:a', '128k', path.join(TMP, 'abertura.mp4'),
+    '-map', '[v]', '-map', '2:a', '-t', String(dur), ...codificar, path.join(TMP, 'abertura.mp4'),
   ]);
-  partes.push(path.join(TMP, 'abertura.mp4'));
+  // até a cortina
+  await ffmpeg(['-i', path.join(TMP, 'abertura.mp4'), '-t', corte, ...codificar, path.join(TMP, 'abertura-a.mp4')]);
+  // o último meio segundo, com o açaí escorrendo do alto até cobrir tudo
+  await ffmpeg([
+    '-ss', corte, '-i', path.join(TMP, 'abertura.mp4'),
+    '-framerate', String(FPS), '-i', path.join(TMP, 'cortina', '%02d.png'),
+    '-filter_complex', '[0:v]setpts=PTS-STARTPTS[s];[1:v]format=rgba[c];[s][c]overlay=eof_action=repeat,format=yuv420p[v]',
+    '-map', '[v]', '-map', '0:a', '-t', String(ESCORRE_S), ...codificar, path.join(TMP, 'abertura-b.mp4'),
+  ]);
+  partes.push(path.join(TMP, 'abertura-a.mp4'), path.join(TMP, 'abertura-b.mp4'));
 }
 partes.push(path.join(TMP, 'meio.mp4'), path.join(TMP, 'fim.mp4'));
 
 // ---------- 5. tudo junto ----------
-// Selfie → site: o açaí escorre de cima cobrindo a selfie (borda com gotas penduradas, uma faixa roxo
-// açaí na frente) e o site aparece atrás. Site → fim: fade. As contas são em fração da tela (u, v),
-// então valem pra todos os planos de cor. No xfade, P vai de 1 a 0: q = 1 − P é o quanto já cobriu.
 console.log('Juntando…');
-const duracoes = partes.map(duracao);
-const GOTAS = 'st(0,1-P);st(1,X/W);st(2,Y/H);'
-  + 'st(3,0.025*(1+sin(ld(1)*23))+0.11*pow(max(0,sin(ld(1)*11+0.7)),14)+0.075*pow(max(0,sin(ld(1)*17+2.1)),18)+0.05*pow(max(0,sin(ld(1)*29+4)),20));'
-  + 'st(4,ld(0)*1.32-0.32+ld(3));'
-  // gbrp: plano 0 = G, 1 = B, 2 = R · roxo açaí #3E1147
-  + 'if(lt(ld(2),ld(4)-0.03),B,if(lt(ld(2),ld(4)),if(eq(PLANE,0),17,if(eq(PLANE,1),71,62)),A))';
-const filtros = partes.map((_, i) => `[${i}:v]fps=${FPS},format=gbrp,settb=AVTB,setpts=PTS-STARTPTS[p${i}]`);
-let atual = 'p0', fimAtual = duracoes[0];
-for (let i = 1; i < partes.length; i++) {
-  const escorre = selfie && i === 1;
-  const d = escorre ? ESCORRE_S : FADE_S;
-  const saida = `x${i}`;
-  filtros.push(escorre
-    ? `[${atual}][p${i}]xfade=transition=custom:duration=${d}:offset=${(fimAtual - d).toFixed(3)}:expr='${GOTAS}'[${saida}]`
-    : `[${atual}][p${i}]xfade=transition=fade:duration=${d}:offset=${(fimAtual - d).toFixed(3)}[${saida}]`);
-  fimAtual += duracoes[i] - d;
-  atual = saida;
-}
-filtros.push(`[${atual}]format=yuv420p[v]`);
-await ffmpeg([...partes.flatMap((p) => ['-i', p]), '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
-  '-filter_complex', filtros.join(';'), '-map', '[v]', '-map', `${partes.length}:a`, '-t', fimAtual.toFixed(3), '-r', String(FPS),
+const filtro = partes.map((_, i) => `[${i}:v][${i}:a]`).join('') + `concat=n=${partes.length}:v=1:a=1[v][a]`;
+await ffmpeg([...partes.flatMap((p) => ['-i', p]), '-filter_complex', filtro, '-map', '[v]', '-map', '[a]', '-r', String(FPS),
   '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', SAIDA]);
 await rm(TMP, { recursive: true, force: true });
 await writeFile(path.join(PASTA, 'LEIA.txt'), `ceu-roxo-reel.mp4: o Reel pronto (${selfie ? 'com' : 'sem'} a selfie). Sem música: escolha no Instagram.\ncomentario.png: o comentário do cliente (1080×1920, fundo transparente), pra abertura no CapCut.\n`);
