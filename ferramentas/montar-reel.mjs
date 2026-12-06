@@ -9,6 +9,7 @@
 //                                                 a abertura picotada, como nos outros Reels: só esses trechos
 //                                                 do vídeo bruto (em segundos), um colado no outro
 //   npm run reel -- url=meudominio.com.br         o endereço que aparece na barra da janela
+//   npm run reel -- comentario="Lucas, ..."       outro texto no comentário do cliente (o padrão mora em arte/reel.html)
 //
 // A selfie entra sem o som do quarto (o Reel leva música, escolhida no Instagram). Da selfie pro site,
 // o açaí escorre de cima pra baixo cobrindo a tela (a mesma borda de gotas do site) e o roxo se abre no
@@ -78,7 +79,8 @@ try {
   const abrir = async (parte) => {
     const page = await navegador.newPage();
     await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-    await page.goto(`${servidor.base}/arte/reel.html?parte=${parte}&url=${encodeURIComponent(URL_SITE)}`, { waitUntil: 'networkidle0', timeout: 60000 });
+    const texto = args.comentario ? `&texto=${encodeURIComponent(args.comentario)}` : '';
+    await page.goto(`${servidor.base}/arte/reel.html?parte=${parte}&url=${encodeURIComponent(URL_SITE)}${texto}`, { waitUntil: 'networkidle0', timeout: 60000 });
     await page.waitForFunction(() => window.__pronto === true, { timeout: 30000 });
     return page;
   };
