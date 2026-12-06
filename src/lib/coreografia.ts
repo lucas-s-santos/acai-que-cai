@@ -544,7 +544,7 @@ export function iniciarCoreografia(): () => void {
      Modo vídeo (?video): a página rola sozinha, num ritmo de câmera, pra gravar Reels e o vídeo do
      portfólio. O hero anda e PARA um pouco em cada tela (o pote termina a pose dele); depois:
        ?video=reels      desce pro montador e monta um açaí na frente da câmera (o Reel de venda)
-       ?video=vitrine    igual ao reels, mais ligeiro (~33 s): a tela do site dentro do Reel do portfólio
+       ?video=vitrine    o site inteiro, ligeiro (~48 s): hero, um açaí montado e até o rodapé (a tela do Reel do portfólio)
        ?video=hero       só o hero (Reel curto)
        ?video            a página inteira, em velocidade constante (&vel=650 px/s)
        &limpo            sem o cabeçalho também
@@ -631,8 +631,32 @@ export function iniciarCoreografia(): () => void {
       await espera(ligeiro ? 900 : 1400);
       document.querySelector<HTMLElement>('[data-montador-adicionar]')?.click();
       await espera(ligeiro ? 1300 : 1800);
+      if (ligeiro) { await percorrerResto(); return; }
       const combos = document.querySelector('#queridinhos');
-      if (combos) { await rolarAte(topo(combos) + window.innerHeight * (ligeiro ? 0.32 : 0.2), ligeiro ? 1.8 : 2.4); await espera(ligeiro ? 1800 : 2400); }
+      if (combos) { await rolarAte(topo(combos) + window.innerHeight * 0.2, 2.4); await espera(2400); }
+    }
+
+    // Vitrine: do montador até o rodapé, parando um pouco em cada parte (o Reel mostra o site inteiro)
+    async function percorrerResto() {
+      const topo = (sel: string) => {
+        const el = document.querySelector(sel);
+        return el ? el.getBoundingClientRect().top + window.scrollY : null;
+      };
+      const vh = window.innerHeight;
+      // [onde parar, em quantos s, pausa em ms]
+      const paradas: [number | null, number, number][] = [
+        [topo('#queridinhos') && topo('#queridinhos')! + vh * 0.19, 1.8, 900],   // o título dos combos
+        [topo('.combos') && topo('.combos')! - vh * 0.13, 1.1, 1300],             // os cartões inteiros
+        [topo('#jeito'), 1.8, 1300],                                              // "Açaí de verdade" e os selos
+        [topo('.pilares') && topo('.pilares')! - vh * 0.3, 1.3, 1000],            // os três pilares
+        [topo('#onde'), 1.5, 1300],                                               // endereço, horário, contato
+        [document.documentElement.scrollHeight - vh, 1.8, 1600],                  // o rodapé
+      ];
+      for (const [y, duracao, pausa] of paradas) {
+        if (y == null) continue;
+        await rolarAte(y, duracao);
+        await espera(pausa);
+      }
     }
 
     ouvir(window, 'keydown', ((e: KeyboardEvent) => {

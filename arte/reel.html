@@ -12,6 +12,9 @@
     ?parte=comentario  o comentário do cliente que aparece em cima do vídeo de selfie
     ?parte=fim         "E aí, gostaram?" (animado: o script tira um quadro por vez)
     ?parte=cortina&q=0.5  o açaí escorrendo de cima pra baixo (q = 0 → 1), da selfie pro site
+    ?parte=abertura&quadro=/caminho.png  a abertura do site (3,1 s, animada): o roxo se abre no céu, a
+                       Nuvinha cai e pinga no logo grande, e tudo se encaixa no lugar da "frente" (o último
+                       quadro é igual ao primeiro do site na janela; quadro = 1º quadro da gravação)
   &url=acai-que-cai.vercel.app   o endereço na barra da janela
 -->
 <style>
@@ -72,6 +75,55 @@
   .comentario p { margin: 4px 0 0; font: 500 30px/1.32 'Figtree', sans-serif; color: #1a1a1a; }
   .comentario small { display: block; margin-top: 12px; font: 700 23px/1 'Figtree', sans-serif; color: #8e8e8e; }
 
+  /* ---------- abertura do site (só com .frente--abertura) ---------- */
+  .so-abertura { display: none; }
+  .frente--abertura .so-abertura { display: block; }
+  .janela__conteudo { position: absolute; left: 2px; top: 46px; width: 996px; height: 622px; border-radius: 0 0 16px 16px; object-fit: cover; }
+  .abertura__roxo { position: absolute; inset: 0; z-index: 5; background: #3E1147; }
+  /* a Nuvinha mora no começo do trilho (igual ao ícone do vídeo) e a animação parte de grande, no meio do céu */
+  .abertura__nuvinha { position: absolute; z-index: 4; left: 170px; top: 1242px; width: 84px; margin: -25px 0 0 -42px; }
+  .abertura__nuvinha svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(6, 1, 12, .45)); }
+  .abertura__gota { position: absolute; z-index: 3; top: 640px; width: 50px; height: 66px; filter: drop-shadow(0 6px 8px rgba(6, 1, 12, .4)); }
+  .abertura__frase { position: absolute; z-index: 3; left: 0; right: 0; top: 1040px; text-align: center; font-size: 70px; font-weight: 800; color: var(--rosa); letter-spacing: -.01em; }
+  .frente--abertura .logo { z-index: 3; }
+
+  .frente--abertura .abertura__roxo { animation: abre .5s linear both; }
+  @keyframes abre { from { opacity: 1; } to { opacity: 0; } }
+  .frente--abertura .abertura__nuvinha { animation: nuvinha-vem 2.45s both; }
+  @keyframes nuvinha-vem {
+    0% { transform: translate(370px, -1380px) scale(4.6); animation-timing-function: cubic-bezier(.3, 1.45, .55, 1); }
+    28% { transform: translate(370px, -700px) scale(4.6); animation-timing-function: ease-in-out; }
+    63% { transform: translate(370px, -716px) scale(4.6); animation-timing-function: cubic-bezier(.7, 0, .25, 1); }
+    100% { transform: none; }
+  }
+  .frente--abertura .abertura__gota { animation: pinga .62s cubic-bezier(.5, 0, 1, 1) both; }
+  @keyframes pinga { from { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; transform: translateY(10px) scale(1); } to { opacity: 0; transform: translateY(190px) scale(1); } }
+  .frente--abertura .logo { animation: logo-vem 2.4s both; }
+  @keyframes logo-vem {
+    0%, 18% { opacity: 0; transform: translateY(-500px) scale(1.1); animation-timing-function: cubic-bezier(.2, 1.6, .5, 1); }
+    40% { opacity: 1; transform: translateY(-500px) scale(1.75); }
+    66% { opacity: 1; transform: translateY(-500px) scale(1.75); animation-timing-function: cubic-bezier(.7, 0, .25, 1); }
+    100% { opacity: 1; transform: none; }
+  }
+  .frente--abertura .abertura__frase { animation: frase 1.95s both; }
+  @keyframes frase {
+    0%, 50% { opacity: 0; transform: translateY(30px); animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+    72%, 82% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+  .frente--abertura .cabeca { animation: cai-de-cima .75s cubic-bezier(.16, 1, .3, 1) 1.85s both; }
+  @keyframes cai-de-cima { from { opacity: 0; transform: translateY(-50px); } }
+  .frente--abertura .janela { animation: janela-sobe .85s cubic-bezier(.16, 1, .3, 1) 1.95s both; }
+  @keyframes janela-sobe { from { opacity: 0; transform: translateY(160px) scale(.93); } }
+  .frente--abertura .trilho { transform-origin: 0 50%; animation: risca .6s cubic-bezier(.65, 0, .35, 1) 2.2s both; }
+  .frente--abertura .pilha li { animation: salta .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .frente--abertura .pilha li:nth-child(1) { animation-delay: 2.3s; }
+  .frente--abertura .pilha li:nth-child(2) { animation-delay: 2.38s; }
+  .frente--abertura .pilha li:nth-child(3) { animation-delay: 2.46s; }
+  .frente--abertura .pilha li:nth-child(4) { animation-delay: 2.54s; }
+  .frente--abertura .pilha li:nth-child(5) { animation-delay: 2.62s; }
+  @keyframes salta { from { opacity: 0; transform: translateY(30px) scale(.6); } }
+
   /* ---------- cortina de açaí ---------- */
   .cortina { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
   .cortina svg { position: absolute; left: 0; width: 1080px; height: 2400px; }
@@ -108,9 +160,27 @@
         <i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>
         <div class="janela__url"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/></svg><span data-url>acai-que-cai.vercel.app</span></div>
       </div>
+      <img class="janela__conteudo so-abertura" data-quadro alt="">
     </div>
     <div class="trilho"></div>
     <img class="logo" src="../midia/marca/logo-nuvem.png" alt="">
+    <p class="abertura__frase fr so-abertura">Açaí que cai do céu</p>
+    <svg class="abertura__gota so-abertura" style="left:466px;animation-delay:.8s" viewBox="0 0 24 32"><path d="M12 1s10 11 10 18a10 10 0 0 1-20 0C2 12 12 1 12 1z" fill="#4E0B47"/><ellipse cx="8.5" cy="20" rx="2.2" ry="3.6" fill="#fff" opacity=".5"/></svg>
+    <svg class="abertura__gota so-abertura" style="left:556px;animation-delay:1.02s" viewBox="0 0 24 32"><path d="M12 1s10 11 10 18a10 10 0 0 1-20 0C2 12 12 1 12 1z" fill="#4E0B47"/><ellipse cx="8.5" cy="20" rx="2.2" ry="3.6" fill="#fff" opacity=".5"/></svg>
+    <svg class="abertura__gota so-abertura" style="left:510px;animation-delay:1.22s" viewBox="0 0 24 32"><path d="M12 1s10 11 10 18a10 10 0 0 1-20 0C2 12 12 1 12 1z" fill="#4E0B47"/><ellipse cx="8.5" cy="20" rx="2.2" ry="3.6" fill="#fff" opacity=".5"/></svg>
+    <div class="abertura__nuvinha so-abertura">
+      <svg viewBox="40 60 450 270">
+        <defs><linearGradient id="corpo-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#FFF3EC"/><stop offset="1" stop-color="#E3D3FF"/></linearGradient></defs>
+        <g fill="url(#corpo-a)"><circle cx="170" cy="196" r="98"/><circle cx="292" cy="158" r="124"/><circle cx="408" cy="226" r="84"/><circle cx="98" cy="254" r="66"/><rect x="98" y="214" width="352" height="104" rx="52"/></g>
+        <g transform="translate(262 236)">
+          <ellipse cx="-44" cy="0" rx="15" ry="21" fill="#12051C"/><ellipse cx="44" cy="0" rx="15" ry="21" fill="#12051C"/>
+          <circle cx="-39" cy="-8" r="5.5" fill="#fff"/><circle cx="49" cy="-8" r="5.5" fill="#fff"/>
+          <ellipse cx="-82" cy="30" rx="24" ry="13" fill="#FFA6CF" opacity=".85"/><ellipse cx="82" cy="30" rx="24" ry="13" fill="#FFA6CF" opacity=".85"/>
+          <path d="M-22 30Q0 52 22 30" fill="none" stroke="#12051C" stroke-width="9" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="abertura__roxo so-abertura"></div>
     <ul class="pilha">
       <li><div class="pilha__caixa"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="currentColor"/><path d="M36 70V30l30 42M64 30v26" fill="none" stroke="#FFF3EC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>NEXT.JS</span></li>
       <li><div class="pilha__caixa"><svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="9" fill="currentColor"/><text x="88" y="86" text-anchor="end" font-family="Archivo" font-weight="800" font-size="42" fill="#FFF3EC" letter-spacing="-2">TS</text></svg></div><span>TYPESCRIPT</span></li>
@@ -161,7 +231,13 @@
   <script>
     const q = new URLSearchParams(location.search);
     const parte = q.get('parte') || 'frente';
-    document.querySelector(`[data-parte="${parte}"]`).hidden = false;
+    // a abertura é a própria frente, animada, com o 1º quadro do site na janela
+    document.querySelector(`[data-parte="${parte === 'abertura' ? 'frente' : parte}"]`).hidden = false;
+    if (parte === 'abertura') {
+      document.querySelector('.frente').classList.add('frente--abertura');
+      const quadro = document.querySelector('[data-quadro]');
+      if (q.get('quadro')) quadro.src = q.get('quadro'); else quadro.remove();
+    }
     if (q.get('url')) document.querySelector('[data-url]').textContent = q.get('url');
     if (q.get('texto')) document.querySelector('[data-texto]').textContent = q.get('texto');
     if (parte === 'cortina') {

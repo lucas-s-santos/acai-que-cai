@@ -1,6 +1,7 @@
 // Monta o Reel do portfólio no formato de sempre do Lucas (1080×1920, 30 fps):
-//   [selfie com o comentário do cliente em cima] → [o site rodando numa janela de navegador, no céu da
-//   marca, com o nome, o progresso, o logo e a pilha de tecnologias] → [E aí, gostaram?]
+//   [selfie com o comentário do cliente em cima] → [açaí escorrendo] → [abertura do site: a Nuvinha cai,
+//   pinga no logo e tudo se encaixa] → [o site inteiro rodando numa janela de navegador, no céu da marca,
+//   com o nome, o progresso, o logo e a pilha de tecnologias] → [E aí, gostaram?]
 //
 //   npm run reel                                  sem selfie (começa direto no site)
 //   npm run reel -- selfie=C:/caminho/clip.mov    com a selfie (os primeiros 7 s; selfie=clip.mov:5.5 escolhe quanto)
@@ -60,11 +61,14 @@ if (args.selfie) {
     : [[0, Math.min(total, m[2] ? parseFloat(m[2]) : 7)]];
   if (cortes.some(([a, b]) => !(b > a))) { console.error('Corte inválido em', args.cortes); process.exit(1); }
 }
-const ESCORRE_S = 0.5, ABRE_S = 0.45, FADE_S = 0.45;
+const ESCORRE_S = 0.5, ABERTURA_S = 3.2, FADE_S = 0.45;
 
 await rm(TMP, { recursive: true, force: true });
 await mkdir(path.join(TMP, 'fim'), { recursive: true });
 await mkdir(path.join(TMP, 'cortina'), { recursive: true });
+await mkdir(path.join(TMP, 'abertura'), { recursive: true });
+// o 1º quadro do site, do tamanho da janela: a abertura termina com ele (emenda sem pulo no vídeo do site)
+await ffmpeg(['-i', SITE, '-frames:v', '1', '-vf', `scale=${CONTEUDO.w}:${CONTEUDO.h}:flags=lanczos`, path.join(TMP, 'quadro0.png')]);
 
 // ---------- 1. as peças (Chrome) ----------
 console.log('Desenhando as peças…');
@@ -103,15 +107,18 @@ try {
     await page.screenshot({ path: path.join(TMP, 'cortina', `${String(i).padStart(2, '0')}.png`), omitBackground: true });
     await page.close();
   }
-  // o fim, quadro a quadro (as animações de CSS pausadas e empurradas na mão)
-  page = await abrir('fim');
-  await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
-  const n = Math.round(FIM_S * FPS);
-  for (let i = 0; i < n; i++) {
-    await page.evaluate((t) => document.getAnimations().forEach((a) => { a.currentTime = t; }), (i * 1000) / FPS);
-    await page.screenshot({ path: path.join(TMP, 'fim', `${String(i).padStart(4, '0')}.png`) });
-  }
-  await page.close();
+  // as partes animadas, quadro a quadro (as animações de CSS pausadas e empurradas na mão)
+  const animar = async (pg, segundos, pasta) => {
+    await pg.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+    const n = Math.round(segundos * FPS);
+    for (let i = 0; i < n; i++) {
+      await pg.evaluate((t) => document.getAnimations().forEach((a) => { a.currentTime = t; }), (i * 1000) / FPS);
+      await pg.screenshot({ path: path.join(TMP, pasta, `${String(i).padStart(4, '0')}.png`) });
+    }
+    await pg.close();
+  };
+  await animar(await abrir('abertura&quadro=/videos/.reel/quadro0.png'), ABERTURA_S, 'abertura');
+  await animar(await abrir('fim'), FIM_S, 'fim');
 } finally {
   await navegador.close();
   servidor.close();
@@ -136,17 +143,21 @@ await ffmpeg([
     // o trilho enche junto com o vídeo: a barra cheia desliza pra dentro de uma faixa transparente do tamanho do trilho
     `[5:v][4:v]overlay=x='-${TRILHO.w}+${TRILHO.w}*min(t/${D},1)':y=0[cheio]`,
     `[a][cheio]overlay=${TRILHO.x}:${TRILHO.y - 2}[b]`,
-    `[b][3:v]overlay=x='${TRILHO.x}+${TRILHO.w}*min(t/${D},1)-overlay_w/2':y=${TRILHO.y}-overlay_h/2[c]`,
-    // começa coberto do roxo do açaí (o fim da cortina da selfie), que se abre; termina num fade pro preto
-    `color=c=0x3E1147:s=1080x1920:r=${FPS}:d=${ABRE_S},format=rgba,fade=t=out:st=0:d=${ABRE_S}:alpha=1[roxo]`,
-    `[c][roxo]overlay=eof_action=pass,fade=t=out:st=${(D - FADE_S).toFixed(3)}:d=${FADE_S},format=yuv420p[v]`,
+    // termina num fade pro preto (o fim entra no preto)
+    `[b][3:v]overlay=x='${TRILHO.x}+${TRILHO.w}*min(t/${D},1)-overlay_w/2':y=${TRILHO.y}-overlay_h/2,fade=t=out:st=${(D - FADE_S).toFixed(3)}:d=${FADE_S},format=yuv420p[v]`,
   ].join(';'),
   '-map', '[v]', '-map', '6:a', '-t', String(D), '-r', String(FPS),
   '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-c:a', 'aac', '-b:a', '128k', path.join(TMP, 'meio.mp4'),
 ]);
 
-// ---------- 3. o fim ----------
-console.log('Fim…');
+// ---------- 3. a abertura do site e o fim ----------
+console.log('Abertura do site e fim…');
+await ffmpeg([
+  '-framerate', String(FPS), '-i', path.join(TMP, 'abertura', '%04d.png'),
+  '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+  '-map', '0:v', '-map', '1:a', '-t', String(ABERTURA_S), '-r', String(FPS),
+  '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', path.join(TMP, 'abertura-site.mp4'),
+]);
 await ffmpeg([
   '-framerate', String(FPS), '-i', path.join(TMP, 'fim', '%04d.png'),
   '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
@@ -188,7 +199,7 @@ if (selfie) {
   ]);
   partes.push(path.join(TMP, 'abertura-a.mp4'), path.join(TMP, 'abertura-b.mp4'));
 }
-partes.push(path.join(TMP, 'meio.mp4'), path.join(TMP, 'fim.mp4'));
+partes.push(path.join(TMP, 'abertura-site.mp4'), path.join(TMP, 'meio.mp4'), path.join(TMP, 'fim.mp4'));
 
 // ---------- 5. tudo junto ----------
 console.log('Juntando…');
