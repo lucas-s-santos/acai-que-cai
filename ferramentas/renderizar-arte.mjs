@@ -22,11 +22,9 @@ const PECAS = {
   fundo: { pagina: 'arte/fundo.html', saida: 'midia/pote/fundo.webp', w: 1024, h: 1024 },
   'selo-puro': { pagina: 'arte/selo-puro.html', saida: 'midia/marca/selo-puro.png', w: 600, h: 600 },
   'selo-colheita': { pagina: 'arte/selo-colheita.html', saida: 'midia/marca/selo-colheita.png', w: 450, h: 610 },
-  // renders do próprio pote 3D (fundo transparente, recortados no contorno): reserva sem WebGL,
-  // imagem de compartilhamento e material pra montar post no Canva
+  // render do próprio pote 3D (fundo transparente, recortado no contorno): reserva sem WebGL e imagem de
+  // compartilhamento. Outras poses pra post: arte/estudio-pote.html?p=0.665 (aberto) ou ?p=0.29 (costas)
   'pote-fechado': { pagina: 'arte/estudio-pote.html?p=0', saida: 'midia/pote-fechado.png', w: 1000, h: 1000, escala: 2, elemento: '#saida', espera: '__pronto' },
-  'pote-aberto': { pagina: 'arte/estudio-pote.html?p=0.665', saida: 'midia/pote-aberto.png', w: 1000, h: 1000, escala: 2, elemento: '#saida', espera: '__pronto' },
-  'pote-costas': { pagina: 'arte/estudio-pote.html?p=0.29', saida: 'midia/pote-costas.png', w: 1000, h: 1000, escala: 2, elemento: '#saida', espera: '__pronto' },
   'nuvinha-pote': { pagina: 'arte/nuvinha-pote.html', saida: 'midia/nuvinha-pote.webp', w: 1100, h: 1320 },
 };
 

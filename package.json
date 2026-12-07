@@ -12,7 +12,8 @@
     "prints": "node ferramentas/prints.mjs",
     "video": "node ferramentas/gravar-video.mjs",
     "medir": "node ferramentas/medir.mjs",
-    "reel": "node ferramentas/montar-reel.mjs"
+    "reel": "node ferramentas/montar-reel.mjs",
+    "capa": "node ferramentas/capa-reel.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5",

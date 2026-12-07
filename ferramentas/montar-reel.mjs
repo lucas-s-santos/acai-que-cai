@@ -19,7 +19,7 @@
 // O layout das peças mora em arte/reel.html. Sai em videos/ceu-roxo-reel.mp4 (sem música: põe no Instagram)
 // e o comentário sozinho em videos/comentario.png, pra quem preferir montar a abertura no CapCut.
 import { existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -209,5 +209,4 @@ const filtro = partes.map((_, i) => `[${i}:v][${i}:a]`).join('') + `concat=n=${p
 await ffmpeg([...partes.flatMap((p) => ['-i', p]), '-filter_complex', filtro, '-map', '[v]', '-map', '[a]', '-r', String(FPS),
   '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', SAIDA]);
 await rm(TMP, { recursive: true, force: true });
-await writeFile(path.join(PASTA, 'LEIA.txt'), `ceu-roxo-reel.mp4: o Reel pronto (${selfie ? 'com' : 'sem'} a selfie). Sem música: escolha no Instagram.\ncomentario.png: o comentário do cliente (1080×1920, fundo transparente), pra abertura no CapCut.\n`);
 console.log(`✓ ${path.relative(RAIZ, SAIDA)} (${duracao(SAIDA).toFixed(1)} s)`);

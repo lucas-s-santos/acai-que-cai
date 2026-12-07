@@ -1,12 +1,12 @@
 // Gera as texturas de nuvem (public/midia/texturas/). Rodar de novo dá o mesmo desenho (semente fixa).
 //   node ferramentas/gerar-texturas.mjs
-// - nuvens.svg        faixa de nuvens do horizonte do hero (ladrilho 1800 de largura, repete em x)
-// - nuvens-altas.svg  nuvens soltas no meio do céu do hero (no lugar das folhas de palmeira)
-// - letra.svg         estampa de nuvens dentro das letras do "Batido no ponto."
-// - nuvens.webp e nuvens-altas.webp: as duas primeiras já rasterizadas, pela metade do tamanho. É o que o
-//   site usa: o desfoque do SVG (feGaussianBlur) era refeito pelo navegador a cada quadro da rolagem e
-//   derrubava o fps (13 → 58 no desktop); nuvem desfocada esticada 2× fica igual.
-import { readFileSync, writeFileSync } from 'node:fs';
+// - nuvens.webp        faixa de nuvens do horizonte do hero (ladrilho 1800 de largura, repete em x)
+// - nuvens-altas.webp  nuvens soltas no meio do céu do hero (no lugar das folhas de palmeira)
+// - letra.svg          estampa de nuvens dentro das letras do "Batido no ponto."
+// As nuvens são desenhadas em SVG (com desfoque) e saem rasterizadas, pela metade do tamanho: o desfoque
+// do SVG (feGaussianBlur) era refeito pelo navegador a cada quadro da rolagem e derrubava o fps
+// (13 → 58 no desktop); nuvem desfocada esticada 2× fica igual. O SVG em si não vai pro site.
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
@@ -40,6 +40,8 @@ function nuvem(x, y, w, fill, r) {
   return `<g fill="${fill}">${s}</g>`;
 }
 
+const svgs = {};
+
 // 1) horizonte: três camadas, com 500 px de "chão" sólido embaixo (o site.js sobe a camada com a rolagem)
 {
   const r = semente(7), W = 1800, H = 1200;
@@ -53,7 +55,7 @@ function nuvem(x, y, w, fill, r) {
     return s + `<circle cx="0" cy="${base + rr * 0.4}" r="${rr}"/><circle cx="${W}" cy="${base + rr * 0.4}" r="${rr}"/></g>`;
   };
   const grad = (id, y1, y2, ...cores) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${cores.map((c, i) => `<stop offset="${i / (cores.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  writeFileSync(path.join(PASTA, 'nuvens.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  svgs.nuvens = (`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <!-- Nuvens do horizonte do hero: três camadas (longe escura, meio lilás, perto rosada), bordas macias -->
 <defs><filter id="m" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
 ${grad('longe', 200, 520, '#6A2C92', '#4A1A6E')}${grad('meio', 330, 640, '#C9A8FF', '#7A3E9E')}${grad('perto', 440, 760, '#FFE3F1', '#F4A8D6', '#A2509E')}</defs>
@@ -75,7 +77,7 @@ ${grad('longe', 200, 520, '#6A2C92', '#4A1A6E')}${grad('meio', 330, 640, '#C9A8F
     if (i % 3 === 0) longe += nuvem(x, y, w * 0.7, fill, r);
     else perto += nuvem(x, y, w, fill, r);
   }
-  writeFileSync(path.join(PASTA, 'nuvens-altas.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  svgs['nuvens-altas'] = (`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <!-- Nuvens soltas no céu do hero (no lugar das folhas de palmeira): duas profundidades, borda macia -->
 <defs>
 <filter id="longe" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
@@ -104,8 +106,7 @@ ${grad('longe', 200, 520, '#6A2C92', '#4A1A6E')}${grad('meio', 330, 640, '#C9A8F
 {
   const navegador = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ARGS_CHROME });
   const page = await navegador.newPage();
-  for (const nome of ['nuvens', 'nuvens-altas']) {
-    const svg = readFileSync(path.join(PASTA, `${nome}.svg`), 'utf8');
+  for (const [nome, svg] of Object.entries(svgs)) {
     const base64 = await page.evaluate(async (texto) => {
       const img = new Image();
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(texto)}`;
