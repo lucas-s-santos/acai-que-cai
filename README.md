@@ -90,7 +90,7 @@ O resto:
 | `npm run medir` | Peso do site no celular (CPU 4× mais lenta): bytes, bloqueio da thread, fps da rolagem e CPU parado. `-- desktop` pro computador. |
 | `npm run video` | Reel 1080×1920 a 30 fps: o hero e depois um açaí sendo montado. Sai em `videos/`. Use `-- hero`, `-- inteiro`, `-- desktop` ou `-- vitrine` (1440×900, ligeiro: a tela que entra no `npm run reel`). |
 | `npm run reel` | O Reel do portfólio no formato de sempre (1080×1920): selfie com o comentário do cliente, o site numa janela de navegador no céu da marca (nome, progresso com a Nuvinha andando, logo, pilha de tecnologias) e o "E aí, gostaram?". Antes: `npm run video -- vitrine` (a gravação do site, ~5 min). Com a selfie: `npm run reel -- selfie=C:/caminho/clip.mov` (usa 7 s; `clip.mov:5.5` escolhe). Layout em `arte/reel.html`. Sai em `videos/ceu-roxo-reel.mp4`, sem música (põe no Instagram). |
-| `npm run capa` | A capa do Reel (1080×1920, com o miolo 1080×1440 que aparece no perfil): título, o copo montado de verdade no montador (receita `ninho`; `-- ideia=tropical` troca) e o logo. Sai em `videos/capa-reel.png`. |
+| `npm run capa` | A capa do Reel no padrão dos outros projetos: a mesma tela do vídeo, parada, com o hero do site na janela, a Nuvinha no começo do trilho, o logo e a pilha de tecnologias (1080×1920). Sai em `videos/capa-reel.png`. |
 | `npm run prints` | Prints de todas as cenas, no desktop e no celular, em `prints/`. |
 | `npm run arte` | Gera logo, ícone, rótulo, tampa e fundo do pote 3D, selos e renders do pote. |
 

@@ -12,8 +12,8 @@
     ?parte=comentario  o comentário do cliente que aparece em cima do vídeo de selfie
     ?parte=fim         "E aí, gostaram?" (animado: o script tira um quadro por vez)
     ?parte=cortina&q=0.5  o açaí escorrendo de cima pra baixo (q = 0 → 1), da selfie pro site
-    ?parte=capa&copo=/caminho.png  a capa do Reel (o miolo 1080×1440 é o que aparece no perfil); copo = print
-                       do montador sem fundo (ferramentas/capa-reel.mjs)
+    ?parte=capa&quadro=/caminho.png  a capa do Reel, no padrão dos outros projetos: a frente parada com o
+                       hero do site na janela (ferramentas/capa-reel.mjs)
     ?parte=abertura&quadro=/caminho.png  a abertura do site (3,1 s, animada): o roxo se abre no céu, a
                        Nuvinha cai e pinga no logo grande, e tudo se encaixa no lugar da "frente" (o último
                        quadro é igual ao primeiro do site na janela; quadro = 1º quadro da gravação)
@@ -126,16 +126,8 @@
   .frente--abertura .pilha li:nth-child(5) { animation-delay: 2.62s; }
   @keyframes salta { from { opacity: 0; transform: translateY(30px) scale(.6); } }
 
-  /* ---------- capa ---------- */
-  .capa { position: relative; width: 1080px; height: 1920px; overflow: hidden;
-    background: linear-gradient(180deg, #12051C 0%, #240A3B 26%, #3A1160 56%, #4E1A72 82%, #6A2A88 100%); }
-  .capa__titulo { position: absolute; z-index: 2; left: 0; right: 0; top: 290px; text-align: center; }
-  .capa__chamada { font-size: 30px; font-weight: 700; letter-spacing: .3em; color: var(--lilas); }
-  .capa__grande { margin-top: 18px; font-size: 106px; font-weight: 900; line-height: .95; letter-spacing: -.01em; font-variation-settings: 'wdth' 100; white-space: nowrap; }
-  .capa__camadas { display: block; margin-top: 12px; font-size: 84px; font-weight: 800; line-height: 1; color: var(--rosa); }
-  .capa__copo { position: absolute; z-index: 1; left: 60px; top: 640px; width: 960px; filter: drop-shadow(0 40px 60px rgba(6, 1, 12, .45)); }
-  .capa__logo { position: absolute; z-index: 2; left: 50%; top: 1470px; width: 360px; translate: -50% 0; }
-  .capa__assina { position: absolute; z-index: 2; left: 0; right: 0; top: 1622px; text-align: center; font-size: 26px; font-weight: 600; letter-spacing: .18em; opacity: .9; }
+  /* ---------- capa (a frente parada, com o hero do site na janela e a Nuvinha no começo do trilho) ---------- */
+  .frente--capa .janela__conteudo, .frente--capa .abertura__nuvinha { display: block; }
 
   /* ---------- cortina de açaí ---------- */
   .cortina { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
@@ -225,21 +217,6 @@
     </div>
   </div>
 
-  <div class="capa archivo" data-parte="capa" hidden>
-    <div class="frente__brilho" style="top:980px"></div>
-    <div class="frente__estrelas"></div>
-    <img class="frente__nuvens-altas" src="../midia/texturas/nuvens-altas.webp" alt="">
-    <img class="frente__nuvens" src="../midia/texturas/nuvens.webp" alt="">
-    <div class="capa__titulo">
-      <div class="capa__chamada">SITE PRA AÇAITERIA</div>
-      <div class="capa__grande">MONTE SEU AÇAÍ</div>
-      <span class="capa__camadas fr">camada por camada</span>
-    </div>
-    <img class="capa__copo" data-copo alt="">
-    <img class="capa__logo" src="../midia/marca/logo-nuvem.png" alt="">
-    <p class="capa__assina">LUCAS SILVA &middot; DESENVOLVEDOR FULL STACK</p>
-  </div>
-
   <!-- a mesma borda escorrida da seção "Monte o seu" (o açaí do pote caindo), esticada pra tela em pé -->
   <div class="cortina" data-parte="cortina" hidden>
     <svg viewBox="0 -1900 1440 2020" preserveAspectRatio="none" data-cortina>
@@ -260,13 +237,9 @@
     const q = new URLSearchParams(location.search);
     const parte = q.get('parte') || 'frente';
     // a abertura é a própria frente, animada, com o 1º quadro do site na janela
-    document.querySelector(`[data-parte="${parte === 'abertura' ? 'frente' : parte}"]`).hidden = false;
-    if (parte === 'capa') {
-      const copo = document.querySelector('[data-copo]');
-      if (q.get('copo')) copo.src = q.get('copo'); else copo.remove();
-    }
-    if (parte === 'abertura') {
-      document.querySelector('.frente').classList.add('frente--abertura');
+    document.querySelector(`[data-parte="${parte === 'abertura' || parte === 'capa' ? 'frente' : parte}"]`).hidden = false;
+    if (parte === 'abertura' || parte === 'capa') {
+      document.querySelector('.frente').classList.add(parte === 'capa' ? 'frente--capa' : 'frente--abertura');
       const quadro = document.querySelector('[data-quadro]');
       if (q.get('quadro')) quadro.src = q.get('quadro'); else quadro.remove();
     }
